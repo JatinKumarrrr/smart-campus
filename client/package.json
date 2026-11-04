@@ -1,0 +1,12 @@
+{
+  "name": "@smart-campus/client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint . --no-error-on-unmatched-pattern",
+    "test": "vitest run"
+  }
+}
