@@ -19,7 +19,7 @@ later task cards add the code they call. See [docs/progress.md](docs/progress.md
 
 ```bash
 git clone <repo> && cd smart-campus
-cp .env.example .env          # fill JWT_SECRET, SEED_PASSWORD
+cp .env.example .env          # fill the required values and SEED_PASSWORD
 npm install
 npm run db:up
 npm run migrate
@@ -45,17 +45,32 @@ Run these from the repository root.
 
 ## Environment variables
 
-`.env.example` lists every variable. Never commit `.env`.
+`.env.example` lists the names only. Copy it to `.env` and fill in the values below. Never commit
+`.env`.
 
-| Variable         | Purpose                                           |
-| ---------------- | ------------------------------------------------- |
-| `DATABASE_URL`   | PostgreSQL connection string                      |
-| `JWT_SECRET`     | At least 32 random characters                     |
-| `PUBLIC_APP_URL` | Base URL encoded in QR codes, e.g. the Render URL |
-| `PORT`           | Server port (default 4000)                        |
-| `NODE_ENV`       | development, test or production                   |
-| `SEED_PASSWORD`  | Password for all seeded demo accounts             |
-| `UPLOAD_DIR`     | Photo folder (stretch)                            |
+| Variable         | When it is needed               | Local value                                                     | Purpose                                           |
+| ---------------- | ------------------------------- | --------------------------------------------------------------- | ------------------------------------------------- |
+| `DATABASE_URL`   | Required                        | `postgresql://postgres:postgres@localhost:5432/smartcampus_dev` | PostgreSQL connection string                      |
+| `JWT_SECRET`     | Required                        | Generate your own (below)                                       | At least 32 random characters                     |
+| `PUBLIC_APP_URL` | Required                        | `http://localhost:5173`                                         | Base URL encoded in QR codes, e.g. the Render URL |
+| `PORT`           | Optional, default 4000          | Leave commented out                                             | Server port                                       |
+| `NODE_ENV`       | Optional, default `development` | Leave commented out                                             | development, test or production                   |
+| `SEED_PASSWORD`  | Needed for `npm run seed`       | Your own choice                                                 | Password for all seeded demo accounts             |
+| `UPLOAD_DIR`     | Optional, stretch               | Leave commented out                                             | Photo folder                                      |
+
+The `DATABASE_URL` value uses the local-only login from `docker-compose.yml`. Never use it in
+production.
+
+To generate `JWT_SECRET`:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+The server rejects a blank value. If you are not setting an optional variable, keep its line
+commented out.
+
+Deployments must set `NODE_ENV=production`.
 
 ## Databases
 
