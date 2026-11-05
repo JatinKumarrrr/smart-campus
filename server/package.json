@@ -7,11 +7,18 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "lint": "eslint . --no-error-on-unmatched-pattern",
-    "test": "jest",
-    "migrate": "prisma migrate dev",
+    "test": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand",
     "seed": "prisma db seed"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.14",
+    "prisma": "6.19.3",
+    "supertest": "^7.3.1"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
   }
 }

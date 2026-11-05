@@ -5,9 +5,10 @@ staff workflows and asset intelligence.
 
 ## Status
 
-Early setup. The monorepo scaffold is in place, but the server and client have no code yet, so only
-`npm install`, `npm run db:up` and `npm run lint` work today. The other scripts start working as
-later task cards add the code they call. See [docs/progress.md](docs/progress.md).
+Early setup. The server skeleton and database are in place, but the client has no code yet. Today
+these work: `npm install`, `npm run db:up`, `npm run migrate`, `npm run lint`, `npm test -w server`,
+`npm run dev -w server` and `npm start` (API only). The other scripts start working as later task
+cards add the code they call. See [docs/progress.md](docs/progress.md).
 
 ## Prerequisites
 
@@ -35,7 +36,7 @@ Run these from the repository root.
 | ----------------- | -------------------------------------------------------- |
 | `npm run db:up`   | Start PostgreSQL with Docker Compose                     |
 | `npm run dev`     | Server (nodemon, port 4000) and client (Vite, port 5173) |
-| `npm run migrate` | `prisma migrate dev` in server                           |
+| `npm run migrate` | `prisma migrate dev` on the server schema                |
 | `npm run seed`    | `prisma db seed`                                         |
 | `npm test`        | Server Jest suite, then client Vitest                    |
 | `npm run lint`    | ESLint both workspaces                                   |
@@ -65,7 +66,17 @@ Docker Compose creates `smartcampus_dev` and `smartcampus_test`. The test databa
 
 ## Testing
 
-To be completed in a later card.
+Start PostgreSQL with `npm run db:up`, then run the server tests:
+
+```bash
+npm test -w server
+```
+
+Tests always use `smartcampus_test`, whatever `DATABASE_URL` says in `.env`. Pending migrations are
+applied to it automatically before the run. The `resetDb` test helper empties tables and refuses to
+run on any other database.
+
+Root `npm test` also runs the client tests, which cannot run until the client test tools are added.
 
 ## Deployment
 
