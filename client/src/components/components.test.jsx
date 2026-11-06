@@ -195,7 +195,7 @@ describe('EmptyState, PageHeader and Timeline', () => {
 });
 
 describe('Styleguide', () => {
-  it('renders every component section and switches variant', async () => {
+  it('renders every component section and shows light and dark side by side', async () => {
     vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: { status: 'ok' } } });
     const { default: StyleguidePage } = await import('../pages/StyleguidePage.jsx');
     renderWithTheme(<StyleguidePage />);
@@ -214,12 +214,8 @@ describe('Styleguide', () => {
       expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
     }
 
-    fireEvent.click(screen.getByRole('button', { name: /Midnight/ }));
-    expect(screen.getByRole('button', { name: /Midnight/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(window.localStorage.getItem('sc.themeVariant')).toBe('midnight');
+    // The colour variant switcher was removed once Midnight was chosen.
+    expect(screen.queryByText('Colour variant')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Light and dark side by side' }));
     expect(screen.getByText('Light mode')).toBeInTheDocument();

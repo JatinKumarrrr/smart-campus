@@ -2,14 +2,11 @@ import { alpha, createTheme, getContrastRatio } from '@mui/material/styles';
 
 // The design system from docs/DESIGN.md. This is the ONLY file allowed to contain colour
 // values (ESLint blocks hex/rgb/hsl strings everywhere else in client/src).
-//
-// Three colour variants exist only while the project owner compares them on /styleguide.
-// Once one is chosen, the other two are deleted (see decision 0003).
 
 const FONT_FAMILY =
   '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
-// Status colours are shared by every variant so chips mean the same thing everywhere.
+// Status colours are fixed so chips mean the same thing everywhere.
 // `main` fills buttons and icons; `fg` is the text colour used on tinted backgrounds.
 const STATUS = {
   light: {
@@ -28,127 +25,46 @@ const STATUS = {
 
 const INK = { light: '#FFFFFF', dark: '#0B0F1A' };
 
-export const variants = {
-  indigoTeal: {
-    label: 'Indigo + Teal',
-    description: 'The current DESIGN.md palette: friendly, modern SaaS.',
-    radius: { card: 12, control: 10 },
-    light: {
-      primary: '#4F46E5',
-      accent: '#14B8A6',
-      accentFg: '#0F766E',
-      bg: '#F8FAFC',
-      surface: '#FFFFFF',
-      surfaceAlt: '#F1F5F9',
-      border: '#E2E8F0',
-      text: '#0F172A',
-      textSecondary: '#475569',
-      textDisabled: '#94A3B8',
-      shadow: {
-        card: '0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06)',
-        cardHover: '0 2px 4px rgba(15,23,42,.06), 0 16px 32px rgba(15,23,42,.10)',
-        popover: '0 4px 8px rgba(15,23,42,.08), 0 24px 48px rgba(15,23,42,.16)',
-      },
-    },
-    dark: {
-      primary: '#818CF8',
-      accent: '#2DD4BF',
-      accentFg: '#5EEAD4',
-      bg: '#0B1120',
-      surface: '#111827',
-      surfaceAlt: '#162033',
-      border: '#1F2937',
-      text: '#F1F5F9',
-      textSecondary: '#94A3B8',
-      textDisabled: '#64748B',
-      shadow: {
-        card: '0 1px 2px rgba(0,0,0,.40), 0 8px 24px rgba(0,0,0,.30)',
-        cardHover: '0 2px 4px rgba(0,0,0,.45), 0 16px 32px rgba(0,0,0,.45)',
-        popover: '0 4px 8px rgba(0,0,0,.50), 0 24px 48px rgba(0,0,0,.55)',
-      },
+// Midnight: near-black navy surfaces with one vivid violet accent (chosen on 2026-11-06,
+// decision 0003). `light` and `dark` hold the tokens for each mode.
+export const tokens = {
+  radius: { card: 14, control: 10 },
+  light: {
+    primary: '#6D28D9',
+    accent: '#8B5CF6',
+    accentFg: '#6D28D9',
+    bg: '#F5F6FA',
+    surface: '#FFFFFF',
+    surfaceAlt: '#EEF0F6',
+    border: '#E1E4EE',
+    text: '#0A0F1F',
+    textSecondary: '#4A5168',
+    textDisabled: '#9AA0B4',
+    shadow: {
+      card: '0 1px 2px rgba(10,15,31,.06), 0 8px 24px rgba(10,15,31,.07)',
+      cardHover: '0 2px 4px rgba(10,15,31,.06), 0 16px 36px rgba(109,40,217,.14)',
+      popover: '0 4px 8px rgba(10,15,31,.08), 0 24px 48px rgba(10,15,31,.18)',
     },
   },
-  midnight: {
-    label: 'Midnight',
-    description: 'Dark premium: near-black navy surfaces and one vivid violet accent.',
-    radius: { card: 14, control: 10 },
-    light: {
-      primary: '#6D28D9',
-      accent: '#8B5CF6',
-      accentFg: '#6D28D9',
-      bg: '#F5F6FA',
-      surface: '#FFFFFF',
-      surfaceAlt: '#EEF0F6',
-      border: '#E1E4EE',
-      text: '#0A0F1F',
-      textSecondary: '#4A5168',
-      textDisabled: '#9AA0B4',
-      shadow: {
-        card: '0 1px 2px rgba(10,15,31,.06), 0 8px 24px rgba(10,15,31,.07)',
-        cardHover: '0 2px 4px rgba(10,15,31,.06), 0 16px 36px rgba(109,40,217,.14)',
-        popover: '0 4px 8px rgba(10,15,31,.08), 0 24px 48px rgba(10,15,31,.18)',
-      },
-    },
-    dark: {
-      primary: '#A78BFA',
-      accent: '#A78BFA',
-      accentFg: '#C4B5FD',
-      bg: '#05070D',
-      surface: '#0C111D',
-      surfaceAlt: '#121829',
-      border: '#1B2233',
-      text: '#EEF0F7',
-      textSecondary: '#8E96AD',
-      textDisabled: '#596179',
-      shadow: {
-        card: '0 0 0 1px rgba(255,255,255,.02), 0 8px 24px rgba(0,0,0,.55)',
-        cardHover: '0 0 0 1px rgba(167,139,250,.35), 0 16px 40px rgba(0,0,0,.65)',
-        popover: '0 0 0 1px rgba(255,255,255,.04), 0 24px 56px rgba(0,0,0,.70)',
-      },
-    },
-  },
-  cobaltGraphite: {
-    label: 'Cobalt + Graphite',
-    description: 'Sober enterprise: cobalt blue on cool zinc greys, tighter corners, flat depth.',
-    radius: { card: 8, control: 6 },
-    light: {
-      primary: '#1D4ED8',
-      accent: '#3F3F46',
-      accentFg: '#3F3F46',
-      bg: '#F4F4F5',
-      surface: '#FFFFFF',
-      surfaceAlt: '#F4F4F5',
-      border: '#E4E4E7',
-      text: '#18181B',
-      textSecondary: '#52525B',
-      textDisabled: '#A1A1AA',
-      shadow: {
-        card: '0 1px 2px rgba(24,24,27,.05)',
-        cardHover: '0 1px 2px rgba(24,24,27,.05), 0 6px 16px rgba(24,24,27,.08)',
-        popover: '0 2px 4px rgba(24,24,27,.06), 0 16px 32px rgba(24,24,27,.14)',
-      },
-    },
-    dark: {
-      primary: '#60A5FA',
-      accent: '#D4D4D8',
-      accentFg: '#D4D4D8',
-      bg: '#09090B',
-      surface: '#18181B',
-      surfaceAlt: '#1F1F23',
-      border: '#27272A',
-      text: '#FAFAFA',
-      textSecondary: '#A1A1AA',
-      textDisabled: '#71717A',
-      shadow: {
-        card: '0 1px 2px rgba(0,0,0,.40)',
-        cardHover: '0 1px 2px rgba(0,0,0,.40), 0 6px 16px rgba(0,0,0,.40)',
-        popover: '0 2px 4px rgba(0,0,0,.50), 0 16px 32px rgba(0,0,0,.55)',
-      },
+  dark: {
+    primary: '#A78BFA',
+    accent: '#A78BFA',
+    accentFg: '#C4B5FD',
+    bg: '#05070D',
+    surface: '#0C111D',
+    surfaceAlt: '#121829',
+    border: '#1B2233',
+    text: '#EEF0F7',
+    textSecondary: '#8E96AD',
+    textDisabled: '#596179',
+    shadow: {
+      card: '0 0 0 1px rgba(255,255,255,.02), 0 8px 24px rgba(0,0,0,.55)',
+      cardHover: '0 0 0 1px rgba(167,139,250,.35), 0 16px 40px rgba(0,0,0,.65)',
+      popover: '0 0 0 1px rgba(255,255,255,.04), 0 24px 56px rgba(0,0,0,.70)',
     },
   },
 };
 
-export const DEFAULT_VARIANT = 'indigoTeal';
 export const MODES = ['light', 'dark'];
 
 // --- small colour helpers (kept here so components never handle raw colours) ---
@@ -190,8 +106,8 @@ function tone(main, fg, surface, mode) {
   };
 }
 
-export function createAppTheme({ mode = 'light', variant = DEFAULT_VARIANT } = {}) {
-  const v = variants[variant] ?? variants[DEFAULT_VARIANT];
+export function createAppTheme({ mode = 'light' } = {}) {
+  const v = tokens;
   const t = v[mode] ?? v.light;
   const s = STATUS[mode] ?? STATUS.light;
   const { card: cardRadius, control: controlRadius } = v.radius;
@@ -253,7 +169,6 @@ export function createAppTheme({ mode = 'light', variant = DEFAULT_VARIANT } = {
     },
     // Values that are not part of MUI's palette but still come from the theme.
     app: {
-      variant,
       radius: { card: cardRadius, control: controlRadius, chip: 999 },
       shadow: t.shadow,
       glass: {
@@ -424,6 +339,6 @@ export function createAppTheme({ mode = 'light', variant = DEFAULT_VARIANT } = {
   });
 }
 
-// Light theme with the default variant, for code that only needs a static theme.
+// Light theme, for code that only needs a static theme.
 const theme = createAppTheme();
 export default theme;

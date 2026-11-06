@@ -1,6 +1,6 @@
 # 0003: Design system packages and choices
 
-**Card:** P0-T5 · **Date:** 2026-11-06 · **Status:** Accepted (colour variant pending)
+**Card:** P0-T5 · **Date:** 2026-11-06 · **Status:** Accepted · colour variant: **Midnight**
 
 docs/DESIGN.md overrides SDLC §17 "Design rules" (MUI default theme, light mode only). This note records the two packages P0-T5 adds and the implementation choices behind the design system. No LOCKED decision changes here.
 
@@ -23,32 +23,35 @@ Plus Jakarta Sans (weights 400–800) loads from Google Fonts with a `<link>` in
 
 ## 3. Theme structure
 
-- `client/src/theme.js` holds every colour in the app. `createAppTheme({ mode, variant })` builds the MUI theme.
+- `client/src/theme.js` holds every colour in the app. `createAppTheme({ mode })` builds the MUI theme.
 - Extra tokens beyond MUI's palette:
   - `palette.tone.{neutral, primary, accent, info, success, warning, danger}`, each with `main`, `fg` (text), `bg` (tint) and `border`. Tints are mixed to solid colours so contrast can be measured exactly.
   - `palette.surfaceAlt`.
   - `theme.app`: radius, shadows, the glass header colours, the hero gradient mesh and the sidebar widths.
-- Status colours (success, warning, danger, info) are shared by every variant, so a chip means the same thing whatever the brand colour.
+- Status colours (success, warning, danger, info) are fixed, so chips keep their meaning if the brand colour ever changes.
 - Filled-button text colour (white or near-black) is picked automatically for the higher contrast.
-- `client/src/context/ThemeSettings.jsx` stores the mode preference (`system`, `light` or `dark`) and the variant in localStorage (`sc.themeMode`, `sc.themeVariant`). Every access is wrapped in try/catch. The default follows `prefers-color-scheme`.
+- `client/src/context/ThemeSettings.jsx` stores the mode preference (`system`, `light` or `dark`) in localStorage (`sc.themeMode`). Every access is wrapped in try/catch. The default follows `prefers-color-scheme`.
 - We did not use MUI's CSS-variables mode, because a plain theme object makes the side-by-side light/dark preview on `/styleguide` simple: it is just two nested `ThemeProvider`s.
 
-## 4. Colour variants (temporary)
+## 4. Colour variant: Midnight
 
-Three variants exist only so the project owner can compare them on `/styleguide`:
+Three variants were built so the project owner could compare them on `/styleguide`:
 
-1. `indigoTeal`: Indigo + Teal. The current DESIGN.md palette and the default.
-2. `midnight`: near-black navy surfaces and one vivid violet accent.
-3. `cobaltGraphite`: cobalt blue on zinc greys, 8 px card radius, flatter shadows.
+1. Indigo + Teal: the original DESIGN.md palette.
+2. **Midnight:** near-black navy surfaces with one vivid violet accent.
+3. Cobalt + Graphite: cobalt blue on zinc greys.
 
-**When one is chosen:**
-- Delete the other two entries in `variants`, the variant switcher on `/styleguide`, `VARIANT_KEY` and the variant state in `ThemeSettings.jsx`.
-- Update DESIGN.md's brand tokens if the choice is not Indigo + Teal.
-- Mark this note's status "Accepted" with the chosen variant.
+On 2026-11-06 the project owner chose **Midnight**. The other two variants and the variant switcher were then removed:
+
+- `theme.js` now has a single `tokens` object (`light`, `dark`, `radius`), and `createAppTheme({ mode })` takes only the mode.
+- `ThemeSettings.jsx` stores only the mode.
+- DESIGN.md's brand tokens were updated to Midnight. Its card radius is 14 px, not 12 px.
+
+Browsers that opened the review build may still hold an unused `sc.themeVariant` key in localStorage. It is ignored.
 
 ## 5. Accessibility
 
-- `theme.test.js` checks WCAG AA (4.5:1) for every variant in both modes:
+- `theme.test.js` checks WCAG AA (4.5:1) in both modes:
   - primary and secondary text on the background and on surfaces;
   - primary colour used as text;
   - the text on every filled button colour;
@@ -74,5 +77,5 @@ An ESLint `no-restricted-syntax` rule in `eslint.config.js` fails on hex (`#4F46
 
 - **The staff top-bar search is visual only** ("Search (coming soon)", disabled).
 - **The user menu is a placeholder.** P1-T4 adds the real user and logout.
-- **Bundle size.** The production JS bundle is about 813 kB (260 kB gzipped), and Vite warns above 500 kB. Code-splitting (for example, lazy-loading staff pages and `/styleguide`) fits P5 hardening.
+- **Bundle size.** The production JS bundle is about 810 kB (259 kB gzipped), and Vite warns above 500 kB. Code-splitting (for example, lazy-loading staff pages and `/styleguide`) fits P5 hardening.
 - **Page exit animation.** Page transitions animate on enter only. An exit animation would need `AnimatePresence` with a frozen outlet, which is not worth the complexity now.

@@ -1,36 +1,35 @@
 import { getContrastRatio } from '@mui/material/styles';
 import { describe, expect, it } from 'vitest';
-import { createAppTheme, DEFAULT_VARIANT, mix, MODES, variants } from './theme.js';
+import { createAppTheme, mix, MODES } from './theme.js';
 
 const AA_TEXT = 4.5;
 
-const combos = Object.keys(variants).flatMap((variant) =>
-  MODES.map((mode) => ({ variant, mode, theme: createAppTheme({ variant, mode }) })),
-);
+const combos = MODES.map((mode) => ({ mode, theme: createAppTheme({ mode }) }));
 
 describe('theme', () => {
-  it('defaults to light mode with the Indigo + Teal variant', () => {
+  it('defaults to light mode with the Midnight light tokens', () => {
     const theme = createAppTheme();
     expect(theme.palette.mode).toBe('light');
-    expect(theme.app.variant).toBe(DEFAULT_VARIANT);
-    expect(theme.palette.primary.main).toBe('#4F46E5');
-    expect(theme.palette.background.default).toBe('#F8FAFC');
+    expect(theme.palette.primary.main).toBe('#6D28D9');
+    expect(theme.palette.background.default).toBe('#F5F6FA');
+    expect(theme.palette.background.paper).toBe('#FFFFFF');
   });
 
-  it('uses the DESIGN.md dark tokens for Indigo + Teal', () => {
-    const theme = createAppTheme({ mode: 'dark', variant: 'indigoTeal' });
-    expect(theme.palette.primary.main).toBe('#818CF8');
-    expect(theme.palette.background.default).toBe('#0B1120');
-    expect(theme.palette.background.paper).toBe('#111827');
-    expect(theme.palette.divider).toBe('#1F2937');
+  it('uses the Midnight dark tokens', () => {
+    const theme = createAppTheme({ mode: 'dark' });
+    expect(theme.palette.primary.main).toBe('#A78BFA');
+    expect(theme.palette.background.default).toBe('#05070D');
+    expect(theme.palette.background.paper).toBe('#0C111D');
+    expect(theme.palette.divider).toBe('#1B2233');
+  });
+
+  it('uses the DESIGN.md radius: 14px cards, 10px controls, 999px chips', () => {
+    const theme = createAppTheme();
+    expect(theme.app.radius).toEqual({ card: 14, control: 10, chip: 999 });
   });
 
   it('uses Plus Jakarta Sans', () => {
     expect(createAppTheme().typography.fontFamily).toMatch(/^"Plus Jakarta Sans"/);
-  });
-
-  it('falls back to the default variant for an unknown name', () => {
-    expect(createAppTheme({ variant: 'nope' }).palette.primary.main).toBe('#4F46E5');
   });
 
   it('mixes colours as solid hex', () => {
@@ -40,7 +39,7 @@ describe('theme', () => {
 });
 
 // WCAG 2.1 AA: normal text needs a contrast ratio of at least 4.5:1.
-describe.each(combos)('contrast: $variant / $mode', ({ theme }) => {
+describe.each(combos)('contrast: $mode mode', ({ theme }) => {
   const { palette } = theme;
   const surfaces = {
     background: palette.background.default,

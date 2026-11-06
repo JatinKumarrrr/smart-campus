@@ -31,7 +31,6 @@ import {
   ToggleButtonGroup,
   Tooltip,
   Typography,
-  useMediaQuery,
   useTheme,
 } from '@mui/material';
 import { useMemo, useState } from 'react';
@@ -54,7 +53,7 @@ import StatusChip, { STATUS_META } from '../components/StatusChip.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import Timeline from '../components/Timeline.jsx';
 import { useThemeSettings } from '../context/ThemeSettings.jsx';
-import { createAppTheme, variants } from '../theme.js';
+import { createAppTheme } from '../theme.js';
 
 // Living preview of the design system. Every component from docs/DESIGN.md appears here.
 // Open at /styleguide (not linked from the sidebar).
@@ -637,8 +636,8 @@ function Showcase() {
   );
 }
 
-function ThemedPanel({ mode, variant }) {
-  const theme = useMemo(() => createAppTheme({ mode, variant }), [mode, variant]);
+function ThemedPanel({ mode }) {
+  const theme = useMemo(() => createAppTheme({ mode }), [mode]);
   return (
     <ThemeProvider theme={theme}>
       <Box
@@ -662,89 +661,51 @@ function ThemedPanel({ mode, variant }) {
 }
 
 export default function StyleguidePage() {
-  const { variant, setVariant, modePreference, setModePreference } = useThemeSettings();
+  const { modePreference, setModePreference } = useThemeSettings();
   const [layout, setLayout] = useState('single');
-  const narrow = useMediaQuery((theme) => theme.breakpoints.down('sm'), { noSsr: true });
 
   return (
     <>
       <PageHeader
         eyebrow="Design system"
         title="Styleguide"
-        subtitle="Every shared component in the current theme. Switch the colour variant to compare; the choice applies to the whole app."
+        subtitle="Every shared component in the Midnight theme. Switch the mode, or show light and dark side by side."
       />
 
       <Card sx={{ mb: 4 }}>
         <CardContent sx={{ p: { xs: 2, md: 3 } }}>
-          <Stack spacing={2.5}>
+          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5}>
             <Box>
-              <Typography variant="subtitle2" component="h2" id="variant-label" sx={{ mb: 1 }}>
-                Colour variant
+              <Typography variant="subtitle2" component="h2" id="mode-label" sx={{ mb: 1 }}>
+                Mode
               </Typography>
               <ToggleButtonGroup
                 exclusive
-                value={variant}
-                onChange={(_, value) => value && setVariant(value)}
-                aria-labelledby="variant-label"
-                orientation={narrow ? 'vertical' : 'horizontal'}
+                size="small"
+                value={modePreference}
+                onChange={(_, value) => value && setModePreference(value)}
+                aria-labelledby="mode-label"
               >
-                {Object.entries(variants).map(([key, v]) => (
-                  <ToggleButton key={key} value={key} sx={{ gap: 1, px: 2 }}>
-                    <Box
-                      aria-hidden
-                      sx={{
-                        display: 'flex',
-                        borderRadius: 999,
-                        overflow: 'hidden',
-                        border: 1,
-                        borderColor: 'divider',
-                      }}
-                    >
-                      <Box sx={{ width: 14, height: 14, bgcolor: v.light.primary }} />
-                      <Box sx={{ width: 14, height: 14, bgcolor: v.light.accent }} />
-                      <Box sx={{ width: 14, height: 14, bgcolor: v.dark.bg }} />
-                    </Box>
-                    {v.label}
-                  </ToggleButton>
-                ))}
+                <ToggleButton value="system">System</ToggleButton>
+                <ToggleButton value="light">Light</ToggleButton>
+                <ToggleButton value="dark">Dark</ToggleButton>
               </ToggleButtonGroup>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                {variants[variant].description}
-              </Typography>
             </Box>
-            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5}>
-              <Box>
-                <Typography variant="subtitle2" component="h2" id="mode-label" sx={{ mb: 1 }}>
-                  Mode
-                </Typography>
-                <ToggleButtonGroup
-                  exclusive
-                  size="small"
-                  value={modePreference}
-                  onChange={(_, value) => value && setModePreference(value)}
-                  aria-labelledby="mode-label"
-                >
-                  <ToggleButton value="system">System</ToggleButton>
-                  <ToggleButton value="light">Light</ToggleButton>
-                  <ToggleButton value="dark">Dark</ToggleButton>
-                </ToggleButtonGroup>
-              </Box>
-              <Box>
-                <Typography variant="subtitle2" component="h2" id="layout-label" sx={{ mb: 1 }}>
-                  Preview
-                </Typography>
-                <ToggleButtonGroup
-                  exclusive
-                  size="small"
-                  value={layout}
-                  onChange={(_, value) => value && setLayout(value)}
-                  aria-labelledby="layout-label"
-                >
-                  <ToggleButton value="single">Current mode</ToggleButton>
-                  <ToggleButton value="both">Light and dark side by side</ToggleButton>
-                </ToggleButtonGroup>
-              </Box>
-            </Stack>
+            <Box>
+              <Typography variant="subtitle2" component="h2" id="layout-label" sx={{ mb: 1 }}>
+                Preview
+              </Typography>
+              <ToggleButtonGroup
+                exclusive
+                size="small"
+                value={layout}
+                onChange={(_, value) => value && setLayout(value)}
+                aria-labelledby="layout-label"
+              >
+                <ToggleButton value="single">Current mode</ToggleButton>
+                <ToggleButton value="both">Light and dark side by side</ToggleButton>
+              </ToggleButtonGroup>
+            </Box>
           </Stack>
         </CardContent>
       </Card>
@@ -760,8 +721,8 @@ export default function StyleguidePage() {
             alignItems: 'start',
           }}
         >
-          <ThemedPanel mode="light" variant={variant} />
-          <ThemedPanel mode="dark" variant={variant} />
+          <ThemedPanel mode="light" />
+          <ThemedPanel mode="dark" />
         </Box>
       )}
     </>
