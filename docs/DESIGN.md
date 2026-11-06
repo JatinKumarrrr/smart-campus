@@ -5,14 +5,17 @@ Modern, professional SaaS dashboard with a polished public side. Clean first,
 fancy second: subtle depth, smooth motion, strong typography. No neon, no
 gradients everywhere, no clutter.
 
-## Brand tokens
-- Primary: Indigo #4F46E5 (dark mode #818CF8)
-- Accent: Teal #14B8A6
+## Brand tokens — "Midnight" (chosen in P0-T5, see docs/decisions/0003-design-system.md)
+Near-black navy surfaces with one vivid violet accent. The source of truth for exact values
+is client/src/theme.js.
+- Primary: Violet #6D28D9 (dark mode #A78BFA)
+- Accent: Violet #8B5CF6 (dark mode #A78BFA) — one accent family, no second brand colour
 - Status: success #16A34A, warning #F59E0B, danger #DC2626, info #0EA5E9
-- Neutrals: Slate scale. Light bg #F8FAFC, surface #FFFFFF.
-  Dark bg #0B1120, surface #111827, border #1F2937
+  (dark mode: #22C55E, #F59E0B, #F87171, #38BDF8)
+- Neutrals: cool navy greys. Light bg #F5F6FA, surface #FFFFFF, border #E1E4EE, text #0A0F1F.
+  Dark bg #05070D, surface #0C111D, border #1B2233, text #EEF0F7
 - Font: "Plus Jakarta Sans" (Google Fonts link in index.html), tabular numbers for KPIs
-- Radius: 12px cards, 10px inputs/buttons, 999px chips
+- Radius: 14px cards, 10px inputs/buttons, 999px chips
 - Shadows: soft and layered (e.g. 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(15,23,42,.06))
 - Spacing: 8px grid; generous whitespace
 
