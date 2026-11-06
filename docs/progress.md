@@ -1,7 +1,7 @@
 # Progress log
 
 ## Current status
-Phase: P0 · P0-T1 to P0-T4 are done and merged to `main` (merge commits). Next card: P0-T5 (design system and UI kit), before any P1 frontend card.
+Phase: P0 · P0-T1 to P0-T4 are done and merged to `main` (merge commits). **P0-T5 (design system and UI kit) is built on branch `feat/P0-T5-design-system` and waiting for the project owner to pick a colour variant** on `/styleguide`. After that: remove the other two variants, light review, merge. Next card after P0-T5: P1-T1.
 
 ## Completed cards
 Each was reviewed and merged to `main`.
@@ -10,14 +10,31 @@ Each was reviewed and merged to `main`.
 - **P0-T3 · Client skeleton (2026-11-05), done.** [PR #3](https://github.com/JatinKumarrrr/smart-campus/pull/3) was reviewed and merged. Vite + React 18, minimal MUI theme, React Router with plain public and staff layouts, placeholder pages for all 17 SDLC §17 paths plus `/`, Axios instance (`/api`, `withCredentials`), TanStack Query provider, Vite proxy to port 4000, Vitest + React Testing Library. Verified: root `npm test` passes (server 21 tests in 4 suites, client 23 tests in 1 file), `npm run lint`, `prettier --check .` and `npm run build` are clean, `/api/health` returns `{"data":{"status":"ok"}}` through the Vite proxy, all 18 routes checked in headless Edge with the home page showing "API OK", five public pages (`/`, `/r/:roomToken`, `/find`, `/track/:code`, `/login`) checked under 360 px emulation with no sideways scrolling, and only `react@18.3.1` and `react-dom@18.3.1` are installed. No authentication code, by design: `AuthContext`, `ProtectedRoute` and the 401 redirect belong to P1-T4.
 - **P0-T4 · Design diagrams (2026-11-06), done.** Docs only, no app code. Light review, then merged. Eight Mermaid sources in `docs/diagrams/*.mmd`, each with a PNG, and `docs/diagrams/README.md`, which maps each diagram to its SDLC section. They start from Playbook §10, with these changes: "View landing page" added to the use case; the dashboard shown as Admin-only, per SDLC §7; the ER diagram generated from `schema.prisma` with key fields, plus the `possibleDuplicateOf` and `suggestedTicket` relationships. Rendered with a one-off `npx -y @mermaid-js/mermaid-cli`; `package.json` and the lockfile are unchanged. HawkScan was not run (docs-only change).
 
+## In progress
+- **P0-T5 · Design system and UI kit (2026-11-06), built, not merged.**
+  - Light and dark MUI themes in `client/src/theme.js` (mode follows the system and is remembered per browser).
+  - Plus Jakarta Sans via a Google Fonts link.
+  - `PublicShell` (glass sticky header) and `StaffShell` (collapsible sidebar, drawer on phones, top bar with title, search placeholder, theme toggle, user menu placeholder). They replace `PublicLayout` and `StaffLayout`.
+  - Shared components: PageHeader, StatCard (count-up), StatusChip, PriorityChip, RiskGauge, Timeline, EmptyState (4 SVG illustrations), skeleton loaders, ThemeToggle, ConfirmDialog, PageTransition, AnimatedCheck, plus the footer with the "Demo data" label and a small "API OK" chip.
+  - Landing hero at `/`, styled "Page not found" inside PublicShell, placeholder pages using PageHeader and EmptyState.
+  - `/styleguide` with a 3-variant switcher and a light/dark side-by-side view.
+  - New packages `@mui/icons-material` 9.5.0 and `motion` 14.8.0 (exact). See [decision 0003](decisions/0003-design-system.md).
+  - Verified:
+    - root `npm test` passes (server 24 tests in 4 suites, client 149 tests in 3 files, including WCAG AA contrast checks for all 3 variants in both modes);
+    - `npm run lint`, `prettier --check .` and `npm run build` are clean;
+    - one `react@18.3.1`;
+    - headless Edge at 360 px and 1440 px for `/`, `/styleguide` (all 3 variants, both modes, side by side), `/admin` and the 404 page: no sideways scrolling, "API OK" visible, font loaded.
+  - HawkScan was not run: skipped by the project owner (no `HAWK_API_KEY`).
+
 ## Decisions and assumptions
 None of these change a LOCKED decision.
 - **ESLint 9, not 10.** `eslint-plugin-react` does not support ESLint 10 yet. Revisit when it does.
 - **Client packages and versions are recorded in [decision 0002](decisions/0002-client-tooling.md).** This covers the seven approved packages outside SDLC §12, and why `react-router-dom` stays on 7 and `jsdom` on 29.
 - **`eslint-plugin-react` is installed. `eslint-plugin-react-hooks` is deferred** by the project owner's decision, so ESLint does not check how hooks are used. `react/prop-types` is off. See decision 0002.
 - **Auth context follows the Playbook (P1-T4).** `AuthContext` and `ProtectedRoute` are not built before then.
-- **Demo data footer → P0-T5.** The footer that marks demo data belongs to the design system card.
-- **P0-T3 has the minimal theme only.** Dark mode, fonts, tokens, shells, shared components and `/styleguide` belong to P0-T5. `PublicLayout` and `StaffLayout` are temporary.
+- **Design system: [decision 0003](decisions/0003-design-system.md).** DESIGN.md overrides SDLC §17 "Design rules". Every colour lives in `client/src/theme.js`, and an ESLint rule blocks hex/rgb/hsl strings elsewhere in `client/src`.
+- **`/styleguide` is the only added route.** It is approved, open, inside StaffShell and not in the sidebar.
+- **Shells are told apart in tests by `data-testid`** (`public-shell`, `staff-shell`), not by header text.
 - **Client tests fake only the API call.** They render the real routes in `MemoryRouter` and check them against a list written by hand in the test file.
 - **Root `npm run lint` is `eslint .`.** It covers both workspaces and the root files using the root `eslint.config.js`.
 - **Prettier `endOfLine: auto`.** Needed because Git uses `autocrlf=true` on the Windows machine.
@@ -35,7 +52,6 @@ None of these change a LOCKED decision.
 - **Deployment items for P5-T3:** Express must serve `client/dist` with SPA fallback; the Render build runs `npm ci && npm run build && npx prisma migrate deploy`; `NODE_ENV=production` must be set. The root `postinstall` runs `prisma generate`, so it must work on the build machine.
 - **Scripts that do not work yet:** `seed` and `smoke` call code that later cards add. `scripts/smoke.js` does not exist yet. `npm start` runs the API only, and does not serve `client/dist` yet.
 - **Staff pages are open until P1-T4.** Nothing checks login in the client yet, and these pages hold placeholders only.
-- **Unknown client URLs show a blank page.** No card has asked for a client 404 page, so none was added.
 - **Node minimum for client tests is 22.13.** The root `engines` field still says `>=22`. See decision 0002.
 - **`npm run seed` will need the same `.env` fix as `migrate`** when the seed card adds it. See decision 0001.
 - **Port conflict:** if `postgresql-x64-18` is started again, `npm run db:up` cannot bind port 5432. Stop that service first.
@@ -43,6 +59,8 @@ None of these change a LOCKED decision.
 - **`npm audit` reports 23 warnings (3 low, 17 moderate, 3 high). None were force-fixed.** The count did not change in P0-T3, and none of the warnings name a package P0-T3 added.
   - The 3 high all trace to `deepmerge-ts`, inside the `prisma` CLI. The only fix offered is Prisma 7, a breaking change. See decision 0001.
   - The low and moderate warnings are in `jest` and `nodemon` packages, which are development only. The suggested fixes are breaking (for example `jest@25`, far older than the installed version).
+- **Client bundle is about 813 kB (260 kB gzipped).** Vite warns above 500 kB. Code-splitting is left for P5 (decision 0003).
+- **Staff top-bar search and user menu are placeholders** until their cards (P1-T4 for the user menu).
 - **HawkScan has not been run.** The `hawk` CLI is not installed and `HAWK_API_KEY` is not set. No DAST scan result exists for this code.
 - **ESLint 9.39.5 is marked as no longer supported by npm.** See the decision above.
 - **Jest prints an `ExperimentalWarning` about VM Modules on each run.** This is expected. See decision 0001.

@@ -1,14 +1,11 @@
-import { ThemeProvider } from '@mui/material';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient from './api/client.js';
-import { AppRoutes, publicRoutes, staffRoutes } from './routes.jsx';
-import theme from './theme.js';
+import { publicRoutes, staffRoutes } from './routes.jsx';
+import { renderAt } from './test/renderApp.jsx';
 
-const PUBLIC = 'Smart Campus';
-const STAFF = 'Smart Campus Staff';
+const PUBLIC = 'public-shell';
+const STAFF = 'staff-shell';
 
 // Written out by hand, not read from routes.jsx, so a wrong route table fails these tests.
 const expectedRoutes = [
@@ -77,59 +74,55 @@ const expectedRoutes = [
     layout: STAFF,
     param: 'blockId: 32',
   },
+  { path: '/styleguide', url: '/styleguide', heading: 'Styleguide', layout: STAFF },
 ];
-
-function renderAt(url) {
-  // A new client per test, with no retries, so results stay separate and failures show at once.
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme}>
-        <MemoryRouter initialEntries={[url]}>
-          <AppRoutes />
-        </MemoryRouter>
-      </ThemeProvider>
-    </QueryClientProvider>,
-  );
-}
 
 describe('routes', () => {
   beforeEach(() => {
     vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: { status: 'ok' } } });
   });
 
-  it('defines exactly the 18 expected routes', () => {
+  it('defines exactly the 19 expected routes', () => {
     const defined = [...publicRoutes, ...staffRoutes].map((route) => route.path).sort();
     expect(defined).toEqual(expectedRoutes.map((route) => route.path).sort());
-    expect(defined).toHaveLength(18);
+    expect(defined).toHaveLength(19);
   });
 
   it.each(expectedRoutes)('$url renders "$heading"', async ({ url, heading, layout, param }) => {
     renderAt(url);
 
     expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
-    expect(within(screen.getByRole('banner')).getByText(layout)).toBeInTheDocument();
+    expect(screen.getByTestId(layout)).toBeInTheDocument();
+    expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
+    // Every page has the "Demo data" label in its footer (SDLC section 17).
+    expect(within(screen.getByRole('contentinfo')).getByText('Demo data')).toBeInTheDocument();
+    if (layout === STAFF) {
+      expect(screen.getByTestId('staff-page-title')).toHaveTextContent(heading);
+    }
     if (param) {
       expect(screen.getByText(param)).toBeInTheDocument();
     }
-    if (url === '/') {
-      // Let the health request finish inside the test, so React records its state update.
-      expect(await screen.findByText('API OK')).toBeInTheDocument();
-    }
+    // Let the health request finish inside the test, so React records its state update.
+    // (/styleguide shows the chip twice: in the footer and in its showcase.)
+    expect(await screen.findAllByText('API OK')).not.toHaveLength(0);
   });
 });
 
 describe('unknown URLs', () => {
-  it('show the plain "Page not found" page', () => {
+  it('show the styled "Page not found" page inside the public shell', async () => {
+    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: { status: 'ok' } } });
     renderAt('/no/such/page');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
+    expect(screen.getByTestId(PUBLIC)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
+    expect(await screen.findByText('API OK')).toBeInTheDocument();
   });
 });
 
-describe('home page API status', () => {
-  it('shows a loading skeleton, then "API OK" from /api/health', async () => {
+describe('API status in the footer', () => {
+  it('shows a loading skeleton, then "API OK" from /api/health on the home page', async () => {
     const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: { status: 'ok' } } });
 
     renderAt('/');
@@ -162,5 +155,23 @@ describe('API client', () => {
   it('uses /api as its base URL and sends cookies', () => {
     expect(apiClient.defaults.baseURL).toBe('/api');
     expect(apiClient.defaults.withCredentials).toBe(true);
+  });
+});
+
+describe('landing page', () => {
+  it('shows the hero, the three steps and the main actions', async () => {
+    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: { status: 'ok' } } });
+    renderAt('/');
+
+    expect(screen.getByText('Scan. Report. Fixed.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'How it works' })).toBeInTheDocument();
+    for (const step of ['Scan', 'Report', 'Track']) {
+      expect(screen.getByRole('heading', { level: 3, name: step })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('link', { name: /Find an asset/ })).toHaveAttribute('href', '/find');
+    const trackLinks = screen.getAllByRole('link', { name: /Track a report/ });
+    expect(trackLinks.every((link) => link.getAttribute('href') === '/track')).toBe(true);
+    expect(screen.getByRole('link', { name: /Staff login/ })).toHaveAttribute('href', '/login');
+    expect(await screen.findByText('API OK')).toBeInTheDocument();
   });
 });
