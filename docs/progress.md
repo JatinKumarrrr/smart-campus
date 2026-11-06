@@ -1,19 +1,28 @@
 # Progress log
 
 ## Current status
-Phase: P0 · Next card: P0-T3 (client skeleton). P0-T1 and P0-T2 are both awaiting review and merge.
+Phase: P0 · Next card: P0-T4 (design diagrams), then P0-T5 (design system and UI kit) before any P1 frontend card. P0-T1, P0-T2 and P0-T3 are all awaiting review and merge.
 
-**Temporary dependency:** `feat/P0-T2-server-skeleton` was branched from the unmerged `feat/P0-T1-monorepo-scaffold` at `a7cac43`, and PR #2 targets that branch, so that P0-T2 can continue before PR #1 is reviewed. P0-T2 cannot reach `main` until PR #1 is merged. Merge PR #1 with "Create a merge commit", not squash, so the P0-T2 history does not need rewriting. Then point PR #2 at `main` and remove this note.
+**Temporary dependency (stacked PRs):** the three cards are stacked, so that work can continue before the earlier PRs are reviewed.
+- `feat/P0-T2-server-skeleton` was branched from the unmerged `feat/P0-T1-monorepo-scaffold` at `a7cac43`, and PR #2 targets that branch.
+- `feat/P0-T3-client-skeleton` was branched from the unmerged `feat/P0-T2-server-skeleton` at `0cee381`, and PR #3 targets that branch.
+- Merge in order: PR #1, then PR #2, then PR #3. Use "Create a merge commit", not squash, so the later branches do not need rewriting.
+- After each merge, point the next PR at `main`. Remove this note after PR #3 is merged.
+- PR #2 also carries `0cee381`, a docs-only commit that adds the P0-T5 card to the Playbook.
 
 ## Awaiting review
 These cards meet their acceptance checks but are not done under Playbook §11 until reviewed by the other developer and merged.
 - **P0-T1 · Monorepo scaffold (2026-11-05).** [PR #1](https://github.com/JatinKumarrrr/smart-campus/pull/1) is open, with no review yet. npm workspaces (`client`, `server`), root scripts from Playbook §2, Docker Compose with postgres:16 (`smartcampus_dev`, `smartcampus_test`), `.env.example`, `.gitignore`, ESLint + Prettier, README skeleton. Verified: `npm install`, `npm run db:up` (container healthy, both databases exist) and `npm run lint` all succeed.
-- **P0-T2 · Server skeleton and database (2026-11-05).** [PR #2](https://github.com/JatinKumarrrr/smart-campus/pull/2) is open, with no review yet, and targets the P0-T1 branch. Express app and server, Zod-validated env, Prisma schema copied unchanged from Playbook §4, migration `20261105004252_init`, `lib/` helpers, error handler with the SDLC §15 shape, `GET /api/health`, Jest + Supertest on `smartcampus_test`, `resetDb` helper. Verified: `init` applied to empty `smartcampus_dev` and `smartcampus_test` (10 locked tables each, neither database needed a reset), server test suite passes (21 tests in 4 suites), health and 404 checked against a running server, `npm run lint` and `prettier --check .` are clean. Root `npm test` does not fully pass yet; see Known issues.
+- **P0-T2 · Server skeleton and database (2026-11-05).** [PR #2](https://github.com/JatinKumarrrr/smart-campus/pull/2) is open, with no review yet, and targets the P0-T1 branch. Express app and server, Zod-validated env, Prisma schema copied unchanged from Playbook §4, migration `20261105004252_init`, `lib/` helpers, error handler with the SDLC §15 shape, `GET /api/health`, Jest + Supertest on `smartcampus_test`, `resetDb` helper. Verified: `init` applied to empty `smartcampus_dev` and `smartcampus_test` (10 locked tables each, neither database needed a reset), server test suite passes (21 tests in 4 suites), health and 404 checked against a running server, `npm run lint` and `prettier --check .` are clean. Root `npm test` did not fully pass until P0-T3 added the client's test tooling.
+- **P0-T3 · Client skeleton (2026-11-05).** [PR #3](https://github.com/JatinKumarrrr/smart-campus/pull/3) is open, with no review yet, and targets the P0-T2 branch. Vite + React 18, minimal MUI theme, React Router with plain public and staff layouts, placeholder pages for all 17 SDLC §17 paths plus `/`, Axios instance (`/api`, `withCredentials`), TanStack Query provider, Vite proxy to port 4000, Vitest + React Testing Library. Verified: root `npm test` passes (server 21 tests in 4 suites, client 23 tests in 1 file), `npm run lint`, `prettier --check .` and `npm run build` are clean, `/api/health` returns `{"data":{"status":"ok"}}` through the Vite proxy, all 18 routes checked in headless Edge with the home page showing "API OK", five public pages (`/`, `/r/:roomToken`, `/find`, `/track/:code`, `/login`) checked under 360 px emulation with no sideways scrolling, and only `react@18.3.1` and `react-dom@18.3.1` are installed. No authentication code, by design: `AuthContext`, `ProtectedRoute` and the 401 redirect belong to P1-T4.
 
 ## Decisions and assumptions
 None of these change a LOCKED decision.
-- **ESLint 9, not 10.** `eslint-plugin-react` does not support ESLint 10 yet and is needed in P0-T3. Revisit when it does.
-- **React lint plugins wait for P0-T3.** `eslint-plugin-react` and `eslint-plugin-react-hooks` are added when React exists.
+- **ESLint 9, not 10.** `eslint-plugin-react` does not support ESLint 10 yet. Revisit when it does.
+- **Client packages and versions are recorded in [decision 0002](decisions/0002-client-tooling.md).** This covers the seven approved packages outside SDLC §12, and why `react-router-dom` stays on 7 and `jsdom` on 29.
+- **`eslint-plugin-react` is installed. `eslint-plugin-react-hooks` is deferred** by the project owner's decision, so ESLint does not check how hooks are used. `react/prop-types` is off. See decision 0002.
+- **P0-T3 has the minimal theme only.** Dark mode, fonts, tokens, shells, shared components and `/styleguide` belong to P0-T5. `PublicLayout` and `StaffLayout` are temporary.
+- **Client tests fake only the API call.** They render the real routes in `MemoryRouter` and check them against a list written by hand in the test file.
 - **Root `npm run lint` is `eslint .`.** It covers both workspaces and the root files using the root `eslint.config.js`.
 - **Prettier `endOfLine: auto`.** Needed because Git uses `autocrlf=true` on the Windows machine.
 - **`docs/` and `CLAUDE.md` are in `.prettierignore`.** Prettier does not reformat them.
@@ -27,15 +36,16 @@ None of these change a LOCKED decision.
 - **A local `.env` was created on the dev machine** with generated development-only values. It is git-ignored. Each developer creates their own.
 
 ## Known issues
-- **Root `npm test` exits with an error:** the server suite passes, then the client step fails with `'vitest' is not recognized`, because Vitest is not installed yet. Until the client has its test tooling, use `npm test -w server`.
-- **Scripts that do not work yet:** root `dev` (needs the client from P0-T3), `seed`, `build` and `smoke` call code or tools that later cards add. `scripts/smoke.js` does not exist yet. `npm run dev -w server` and `npm start` run the API only.
+- **Scripts that do not work yet:** `seed` and `smoke` call code that later cards add. `scripts/smoke.js` does not exist yet. `npm start` runs the API only, and does not serve `client/dist` yet.
+- **Staff pages are open until P1-T4.** Nothing checks login in the client yet, and these pages hold placeholders only.
+- **Unknown client URLs show a blank page.** No card has asked for a client 404 page, so none was added.
+- **Node minimum for client tests is 22.13.** The root `engines` field still says `>=22`. See decision 0002.
 - **`npm run seed` will need the same `.env` fix as `migrate`** when the seed card adds it. See decision 0001.
 - **Port conflict:** if `postgresql-x64-18` is started again, `npm run db:up` cannot bind port 5432. Stop that service first.
 - **Init script runs once:** `docker/initdb/01-create-test-db.sql` runs only when the `pgdata` volume is new.
-- **`npm audit` reports 23 warnings (3 low, 17 moderate, 3 high). None were force-fixed.**
+- **`npm audit` reports 23 warnings (3 low, 17 moderate, 3 high). None were force-fixed.** The count did not change in P0-T3, and none of the warnings name a package P0-T3 added.
   - The 3 high all trace to `deepmerge-ts`, inside the `prisma` CLI. The only fix offered is Prisma 7, a breaking change. See decision 0001.
   - The low and moderate warnings are in `jest` and `nodemon` packages, which are development only. The suggested fixes are breaking (for example `jest@25`, far older than the installed version).
 - **HawkScan has not been run.** The `hawk` CLI is not installed and `HAWK_API_KEY` is not set. No DAST scan result exists for this code.
 - **ESLint 9.39.5 is marked as no longer supported by npm.** See the decision above.
-- **P0-T3 lint:** until the React plugin is added, ESLint would wrongly report components used only in JSX as unused.
 - **Jest prints an `ExperimentalWarning` about VM Modules on each run.** This is expected. See decision 0001.

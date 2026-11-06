@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import globals from 'globals';
+import react from 'eslint-plugin-react';
 import prettier from 'eslint-config-prettier';
 
 export default [
@@ -21,13 +22,22 @@ export default [
     },
   },
   {
-    // React lint rules are added in P0-T3, when React exists.
     files: ['client/**/*.{js,jsx}'],
+    plugins: { react },
     languageOptions: {
       globals: globals.browser,
       parserOptions: {
         ecmaFeatures: { jsx: true },
       },
+    },
+    settings: {
+      react: { version: 'detect' },
+    },
+    rules: {
+      ...react.configs.flat.recommended.rules,
+      ...react.configs.flat['jsx-runtime'].rules,
+      // No TypeScript and no prop-types package in this project. See decision 0002.
+      'react/prop-types': 'off',
     },
   },
   // Must stay last: turns off rules that would conflict with Prettier.

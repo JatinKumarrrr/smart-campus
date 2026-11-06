@@ -5,14 +5,15 @@ staff workflows and asset intelligence.
 
 ## Status
 
-Early setup. The server skeleton and database are in place, but the client has no code yet. Today
-these work: `npm install`, `npm run db:up`, `npm run migrate`, `npm run lint`, `npm test -w server`,
-`npm run dev -w server` and `npm start` (API only). The other scripts start working as later task
-cards add the code they call. See [docs/progress.md](docs/progress.md).
+Early setup. The server skeleton, database and client skeleton are in place. The client has
+placeholder pages only, and staff pages are not protected until login is added in P1-T4. Today these
+work: `npm install`, `npm run db:up`, `npm run migrate`, `npm run dev`, `npm test`, `npm run lint`,
+`npm run build` and `npm start` (API only). The other scripts start working as later task cards add
+the code they call. See [docs/progress.md](docs/progress.md).
 
 ## Prerequisites
 
-- Node.js 22 LTS
+- Node.js 22 LTS, version 22.13 or newer
 - Docker Desktop, running
 - Port 5432 free for PostgreSQL
 
