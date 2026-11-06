@@ -1,0 +1,9 @@
+import app from './app.js';
+import { env } from './config/env.js';
+
+app.listen(env.PORT, (error) => {
+  if (error) {
+    throw error;
+  }
+  console.info(`Server listening on port ${env.PORT}`);
+});

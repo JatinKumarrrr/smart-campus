@@ -1,0 +1,269 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TECHNICIAN
+}
+
+enum Criticality {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum AssetStatus {
+  OPERATIONAL
+  UNDER_MAINTENANCE
+  OUT_OF_SERVICE
+  RETIRED
+}
+
+enum IssueType {
+  NOT_WORKING
+  POOR_PERFORMANCE
+  NOISE_OR_SMELL
+  PHYSICAL_DAMAGE
+  ELECTRICAL_HAZARD
+  WATER_LEAK
+  OTHER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketStatus {
+  SUBMITTED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REJECTED
+}
+
+enum LinkType {
+  NEW_TICKET
+  LINKED_BY_REPORTER
+  MERGED_BY_ADMIN
+}
+
+enum LogOutcome {
+  REPAIRED
+  PART_REPLACED
+  ASSET_REPLACED
+  NOT_FIXED
+  NO_FAULT_FOUND
+}
+
+enum ActorType {
+  PUBLIC
+  STAFF
+  SYSTEM
+}
+
+enum EventType {
+  CREATED
+  REPORT_LINKED
+  ASSIGNED
+  STATUS_CHANGED
+  PRIORITY_CHANGED
+  COMMENT
+  LOG_ADDED
+  REOPENED
+  FEEDBACK
+  MERGED
+}
+
+model Department {
+  id         Int         @id @default(autoincrement())
+  code       String      @unique
+  name       String
+  isActive   Boolean     @default(true)
+  users      User[]
+  assetTypes AssetType[]
+  tickets    Ticket[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  @@map("departments")
+}
+
+model AssetType {
+  id           Int        @id @default(autoincrement())
+  name         String     @unique
+  codePrefix   String     @unique
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id])
+  assets       Asset[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  @@map("asset_types")
+}
+
+model Block {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  name      String
+  isActive  Boolean  @default(true)
+  rooms     Room[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("blocks")
+}
+
+model Room {
+  id        Int      @id @default(autoincrement())
+  blockId   Int
+  block     Block    @relation(fields: [blockId], references: [id])
+  floor     Int
+  number    String
+  label     String
+  qrToken   String   @unique
+  isActive  Boolean  @default(true)
+  assets    Asset[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([blockId, number])
+  @@map("rooms")
+}
+
+model User {
+  id              Int              @id @default(autoincrement())
+  name            String
+  email           String           @unique
+  passwordHash    String
+  role            Role
+  departmentId    Int?
+  department      Department?      @relation(fields: [departmentId], references: [id])
+  isActive        Boolean          @default(true)
+  assignedTickets Ticket[]         @relation("AssignedTo")
+  logs            MaintenanceLog[]
+  events          TicketEvent[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  @@map("users")
+}
+
+model Asset {
+  id                  Int         @id @default(autoincrement())
+  assetCode           String      @unique
+  name                String
+  assetTypeId         Int
+  assetType           AssetType   @relation(fields: [assetTypeId], references: [id])
+  roomId              Int
+  room                Room        @relation(fields: [roomId], references: [id])
+  criticality         Criticality @default(MEDIUM)
+  status              AssetStatus @default(OPERATIONAL)
+  installedOn         DateTime?   @db.Date
+  warrantyUntil       DateTime?   @db.Date
+  replacementCost     Decimal?    @db.Decimal(10, 2)
+  serviceIntervalDays Int?
+  lastServicedAt      DateTime?
+  qrToken             String      @unique
+  tickets             Ticket[]
+  reports             Report[]
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  @@index([roomId])
+  @@map("assets")
+}
+
+model Ticket {
+  id                    Int              @id @default(autoincrement())
+  reference             String?          @unique // SC-YYYY-NNNN, set in the create transaction
+  assetId               Int
+  asset                 Asset            @relation(fields: [assetId], references: [id])
+  departmentId          Int
+  department            Department       @relation(fields: [departmentId], references: [id])
+  issueType             IssueType
+  title                 String
+  priority              Priority
+  status                TicketStatus     @default(SUBMITTED)
+  assignedToId          Int?
+  assignedTo            User?            @relation("AssignedTo", fields: [assignedToId], references: [id])
+  possibleDuplicateOfId Int?
+  possibleDuplicateOf   Ticket?          @relation("PossibleDuplicate", fields: [possibleDuplicateOfId], references: [id])
+  possibleDuplicates    Ticket[]         @relation("PossibleDuplicate")
+  rejectionReason       String?
+  dueAt                 DateTime
+  assignedAt            DateTime?
+  startedAt             DateTime?
+  resolvedAt            DateTime?
+  closedAt              DateTime?
+  reopenCount           Int              @default(0)
+  reports               Report[]         @relation("TicketReports")
+  suggestedInReports    Report[]         @relation("SuggestedTicket")
+  logs                  MaintenanceLog[]
+  events                TicketEvent[]
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+  @@index([status])
+  @@index([assetId, issueType, status])
+  @@index([assignedToId, status])
+  @@index([dueAt])
+  @@map("tickets")
+}
+
+model Report {
+  id                Int       @id @default(autoincrement())
+  trackingCode      String    @unique
+  ticketId          Int
+  ticket            Ticket    @relation("TicketReports", fields: [ticketId], references: [id])
+  assetId           Int
+  asset             Asset     @relation(fields: [assetId], references: [id])
+  issueType         IssueType
+  description       String    @db.VarChar(500)
+  reporterName      String?
+  reporterEmail     String?
+  photoPath         String?
+  linkType          LinkType
+  suggestedTicketId Int?
+  suggestedTicket   Ticket?   @relation("SuggestedTicket", fields: [suggestedTicketId], references: [id])
+  createdAt         DateTime  @default(now())
+  @@index([ticketId])
+  @@map("reports")
+}
+
+model MaintenanceLog {
+  id             Int        @id @default(autoincrement())
+  ticketId       Int
+  ticket         Ticket     @relation(fields: [ticketId], references: [id])
+  technicianId   Int
+  technician     User       @relation(fields: [technicianId], references: [id])
+  diagnosis      String
+  workPerformed  String
+  outcome        LogOutcome
+  partsCost      Decimal?   @db.Decimal(10, 2)
+  labourCost     Decimal?   @db.Decimal(10, 2)
+  downtimeHours  Decimal?   @db.Decimal(6, 2)
+  resolvesTicket Boolean    @default(false)
+  createdAt      DateTime   @default(now())
+  @@index([ticketId])
+  @@map("maintenance_logs")
+}
+
+model TicketEvent {
+  id          Int           @id @default(autoincrement())
+  ticketId    Int
+  ticket      Ticket        @relation(fields: [ticketId], references: [id])
+  actorType   ActorType
+  actorUserId Int?
+  actorUser   User?         @relation(fields: [actorUserId], references: [id])
+  type        EventType
+  fromStatus  TicketStatus?
+  toStatus    TicketStatus?
+  message     String?
+  isPublic    Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  @@index([ticketId, createdAt])
+  @@map("ticket_events")
+}

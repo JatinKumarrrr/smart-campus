@@ -485,6 +485,11 @@ Each card is one agent session and one pull request; "Accept" lists what must be
 - Do: render the Mermaid sources in section 10 of this playbook to PNG in `docs/diagrams/`.
 - Accept: all eight diagrams exist and match the report.
 
+**P0-T5 · Design system and UI kit (B, Opus recommended)**
+
+- Do: implement docs/DESIGN.md: light and dark MUI themes in `client/src/theme.js`, fonts, `PublicShell` and `StaffShell` layouts, shared components (PageHeader, StatCard, StatusChip, PriorityChip, EmptyState, skeleton loaders, ThemeToggle), Motion page transitions, and a `/styleguide` page showing every component in both themes.
+- Accept: `/styleguide` looks finished in light and dark mode at 360 px and 1440 px; every later screen uses these components instead of raw MUI styling.
+
 ### P1 · Foundation (weeks 2–3)
 
 **P1-T1 · Staff authentication (A)**
