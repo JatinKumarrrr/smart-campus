@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Secrets (.env.example stays tracked)
+.env
+.env.*
+!.env.example
+
+# Build and test output
+dist/
+coverage/
+
+# User uploads
+server/uploads/
+
+# Logs
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

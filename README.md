@@ -1,0 +1,91 @@
+# Smart Campus Infrastructure & Maintenance Intelligence Platform
+
+A web platform for reporting, routing and tracking campus maintenance issues through QR codes, with
+staff workflows and asset intelligence.
+
+## Status
+
+Early setup. The monorepo scaffold is in place, but the server and client have no code yet, so only
+`npm install`, `npm run db:up` and `npm run lint` work today. The other scripts start working as
+later task cards add the code they call. See [docs/progress.md](docs/progress.md).
+
+## Prerequisites
+
+- Node.js 22 LTS
+- Docker Desktop, running
+- Port 5432 free for PostgreSQL
+
+## Setup
+
+```bash
+git clone <repo> && cd smart-campus
+cp .env.example .env          # fill the required values and SEED_PASSWORD
+npm install
+npm run db:up
+npm run migrate
+npm run seed
+npm run dev
+```
+
+## Scripts
+
+Run these from the repository root.
+
+| Script            | Does                                                     |
+| ----------------- | -------------------------------------------------------- |
+| `npm run db:up`   | Start PostgreSQL with Docker Compose                     |
+| `npm run dev`     | Server (nodemon, port 4000) and client (Vite, port 5173) |
+| `npm run migrate` | `prisma migrate dev` in server                           |
+| `npm run seed`    | `prisma db seed`                                         |
+| `npm test`        | Server Jest suite, then client Vitest                    |
+| `npm run lint`    | ESLint both workspaces                                   |
+| `npm run build`   | Build client into `client/dist`                          |
+| `npm start`       | Production: Express serves the API and `client/dist`     |
+| `npm run smoke`   | Hits health, login and a public room page on `SMOKE_URL` |
+
+## Environment variables
+
+`.env.example` lists the names only. Copy it to `.env` and fill in the values below. Never commit
+`.env`.
+
+| Variable         | When it is needed               | Local value                                                     | Purpose                                           |
+| ---------------- | ------------------------------- | --------------------------------------------------------------- | ------------------------------------------------- |
+| `DATABASE_URL`   | Required                        | `postgresql://postgres:postgres@localhost:5432/smartcampus_dev` | PostgreSQL connection string                      |
+| `JWT_SECRET`     | Required                        | Generate your own (below)                                       | At least 32 random characters                     |
+| `PUBLIC_APP_URL` | Required                        | `http://localhost:5173`                                         | Base URL encoded in QR codes, e.g. the Render URL |
+| `PORT`           | Optional, default 4000          | Leave commented out                                             | Server port                                       |
+| `NODE_ENV`       | Optional, default `development` | Leave commented out                                             | development, test or production                   |
+| `SEED_PASSWORD`  | Needed for `npm run seed`       | Your own choice                                                 | Password for all seeded demo accounts             |
+| `UPLOAD_DIR`     | Optional, stretch               | Leave commented out                                             | Photo folder                                      |
+
+The `DATABASE_URL` value uses the local-only login from `docker-compose.yml`. Never use it in
+production.
+
+To generate `JWT_SECRET`:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+The server rejects a blank value. If you are not setting an optional variable, keep its line
+commented out.
+
+Deployments must set `NODE_ENV=production`.
+
+## Databases
+
+Docker Compose creates `smartcampus_dev` and `smartcampus_test`. The test database is created by
+[docker/initdb/01-create-test-db.sql](docker/initdb/01-create-test-db.sql), which runs only when the
+`pgdata` volume is first created.
+
+## Testing
+
+To be completed in a later card.
+
+## Deployment
+
+To be completed in a later card.
+
+## Backup and restore
+
+To be completed in a later card.
