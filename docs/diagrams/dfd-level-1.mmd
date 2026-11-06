@@ -1,0 +1,18 @@
+flowchart LR
+  R[Reporter] --> P2((2 Capture report))
+  A[Admin] --> P1((1 Manage master data))
+  A --> P3((3 Manage tickets))
+  T[Technician] --> P4((4 Record maintenance))
+  P1 --> D1[(D1 Assets and locations)]
+  P1 --> D5[(D5 Users)]
+  D1 --> P2
+  P2 --> D2[(D2 Reports)]
+  P2 --> D3[(D3 Tickets and events)]
+  P3 --> D3
+  P4 --> D4[(D4 Maintenance logs)]
+  P4 --> D3
+  D3 --> P5((5 Compute intelligence))
+  D4 --> P5
+  D1 --> P5
+  P5 --> A
+  D3 --> R

@@ -1,0 +1,107 @@
+erDiagram
+  DEPARTMENT ||--o{ ASSET_TYPE : routes
+  DEPARTMENT |o--o{ USER : employs
+  DEPARTMENT ||--o{ TICKET : handles
+  BLOCK ||--o{ ROOM : contains
+  ROOM ||--o{ ASSET : houses
+  ASSET_TYPE ||--o{ ASSET : classifies
+  ASSET ||--o{ TICKET : has
+  ASSET ||--o{ REPORT : about
+  TICKET ||--o{ REPORT : groups
+  TICKET |o--o{ REPORT : "suggested for"
+  TICKET |o--o{ TICKET : "possible duplicate of"
+  TICKET ||--o{ MAINTENANCE_LOG : records
+  TICKET ||--o{ TICKET_EVENT : tracks
+  USER |o--o{ TICKET : "assigned to"
+  USER ||--o{ MAINTENANCE_LOG : writes
+  USER |o--o{ TICKET_EVENT : acts
+
+  DEPARTMENT {
+    int id PK
+    string code UK
+    string name
+    boolean isActive
+  }
+  ASSET_TYPE {
+    int id PK
+    string name UK
+    string codePrefix UK
+    int departmentId FK
+  }
+  BLOCK {
+    int id PK
+    string code UK
+    string name
+    boolean isActive
+  }
+  ROOM {
+    int id PK
+    int blockId FK "unique with number"
+    int floor
+    string number "unique with blockId"
+    string label
+    string qrToken UK
+    boolean isActive
+  }
+  USER {
+    int id PK
+    string name
+    string email UK
+    string passwordHash
+    Role role
+    int departmentId FK "nullable"
+    boolean isActive
+  }
+  ASSET {
+    int id PK
+    string assetCode UK
+    string name
+    int assetTypeId FK
+    int roomId FK
+    Criticality criticality
+    AssetStatus status
+    datetime lastServicedAt "nullable"
+    int serviceIntervalDays "nullable"
+    string qrToken UK
+  }
+  TICKET {
+    int id PK
+    string reference UK "SC-YYYY-NNNN"
+    int assetId FK
+    int departmentId FK
+    IssueType issueType
+    string title
+    Priority priority
+    TicketStatus status
+    int assignedToId FK "nullable"
+    int possibleDuplicateOfId FK "nullable"
+    datetime dueAt
+    int reopenCount
+  }
+  REPORT {
+    int id PK
+    string trackingCode UK "TRK-XXXXXX"
+    int ticketId FK
+    int assetId FK
+    IssueType issueType
+    string description
+    LinkType linkType
+    int suggestedTicketId FK "nullable"
+  }
+  MAINTENANCE_LOG {
+    int id PK
+    int ticketId FK
+    int technicianId FK
+    LogOutcome outcome
+    boolean resolvesTicket
+  }
+  TICKET_EVENT {
+    int id PK
+    int ticketId FK
+    ActorType actorType
+    int actorUserId FK "nullable"
+    EventType type
+    TicketStatus fromStatus "nullable"
+    TicketStatus toStatus "nullable"
+    boolean isPublic
+  }

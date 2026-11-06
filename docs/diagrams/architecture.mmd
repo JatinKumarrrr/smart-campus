@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph Clients
+    P[Phone browser: public QR pages]
+    S[Staff browser: admin and technician]
+  end
+  subgraph Server[Express server, one Render service]
+    ST[Static React build]
+    RT[Routes + auth, role, validation middleware]
+    CT[Controllers]
+    SV[Services: state machine, routing, priority, duplicates, recurrence, risk, analytics]
+    PR[Prisma client]
+  end
+  DB[(PostgreSQL)]
+  P --> ST
+  S --> ST
+  P --> RT
+  S --> RT
+  RT --> CT --> SV --> PR --> DB
