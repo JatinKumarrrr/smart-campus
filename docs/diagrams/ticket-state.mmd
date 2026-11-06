@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> SUBMITTED: report creates ticket
+  SUBMITTED --> ASSIGNED: admin assigns
+  SUBMITTED --> REJECTED: admin rejects (reason) or merges (duplicate)
+  ASSIGNED --> ASSIGNED: admin reassigns
+  ASSIGNED --> IN_PROGRESS: technician or admin starts
+  IN_PROGRESS --> RESOLVED: log with resolve = true
+  RESOLVED --> CLOSED: reporter confirms fixed or admin closes
+  RESOLVED --> ASSIGNED: reporter says still broken or admin reopens
+  CLOSED --> [*]
+  REJECTED --> [*]

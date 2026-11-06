@@ -1,0 +1,7 @@
+flowchart LR
+  R[Public reporter] -- fault report, feedback --> S((Smart Campus System))
+  S -- tracking code, status --> R
+  T[Technician] -- job updates, maintenance logs --> S
+  S -- assigned jobs --> T
+  A[Admin] -- master data, assignments --> S
+  S -- queues, KPIs, risk --> A

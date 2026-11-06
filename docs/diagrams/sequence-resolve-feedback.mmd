@@ -1,0 +1,12 @@
+sequenceDiagram
+  actor T as Technician
+  actor R as Reporter
+  participant API as Express API
+  participant DB as PostgreSQL
+  T->>API: POST /api/tickets/:id/start
+  API->>DB: ASSIGNED to IN_PROGRESS, event, asset UNDER_MAINTENANCE
+  T->>API: POST /api/tickets/:id/logs (resolve = true)
+  API->>DB: Insert log, IN_PROGRESS to RESOLVED, update asset, event
+  R->>API: POST /api/public/track/:code/feedback FIXED
+  API->>DB: RESOLVED to CLOSED, event
+  API-->>R: Ticket closed

@@ -1,0 +1,15 @@
+sequenceDiagram
+  actor R as Reporter
+  participant UI as React app
+  participant API as Express API
+  participant DB as PostgreSQL
+  R->>UI: Scan QR, choose asset and issue type
+  UI->>API: GET /api/public/duplicate-check
+  API->>DB: Open tickets on same asset and issue type
+  DB-->>API: Candidates
+  API-->>UI: Suggested ticket
+  R->>UI: Link or create new, then submit
+  UI->>API: POST /api/public/reports
+  API->>DB: BEGIN, insert ticket (if new), report, event, COMMIT
+  API-->>UI: trackingCode, ticket reference
+  UI-->>R: Show tracking code

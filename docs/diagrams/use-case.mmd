@@ -1,0 +1,20 @@
+flowchart LR
+  R([Public reporter])
+  T([Technician])
+  A([Admin])
+  subgraph System[Smart Campus]
+    U0(View landing page)
+    U1(Scan QR / find asset)
+    U2(Submit fault report)
+    U3(Link to existing ticket)
+    U4(Track report and give feedback)
+    U5(View and start assigned jobs)
+    U6(Add maintenance log / resolve)
+    U7(Manage blocks, rooms, assets, users)
+    U8(Assign, reject, merge, close, reopen)
+    U9(View asset detail and risk)
+    U10(View dashboard and analytics)
+  end
+  R --> U0 & U1 & U2 & U3 & U4
+  T --> U5 & U6 & U9
+  A --> U7 & U8 & U6 & U9 & U10
