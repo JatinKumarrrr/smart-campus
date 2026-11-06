@@ -120,6 +120,14 @@ describe('routes', () => {
   });
 });
 
+describe('unknown URLs', () => {
+  it('show the plain "Page not found" page', () => {
+    renderAt('/no/such/page');
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
+  });
+});
+
 describe('home page API status', () => {
   it('shows a loading skeleton, then "API OK" from /api/health', async () => {
     const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: { status: 'ok' } } });

@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import PublicLayout from './components/PublicLayout.jsx';
 import StaffLayout from './components/StaffLayout.jsx';
 import HomePage from './pages/HomePage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 
 // Screens from SDLC report section 17, plus the home page.
@@ -39,6 +40,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<PublicLayout />}>{publicRoutes.map(renderRoute)}</Route>
       <Route element={<StaffLayout />}>{staffRoutes.map(renderRoute)}</Route>
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

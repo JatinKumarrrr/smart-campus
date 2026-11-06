@@ -51,6 +51,31 @@ describe('error response shape', () => {
     expect(res.body.error.details).toEqual([]);
   });
 
+  test('an unsupported charset error returns 400 VALIDATION_ERROR, not 415', async () => {
+    // express.json() ignores charset, so throw the error body-parser would raise for other parsers.
+    const error = Object.assign(new Error('unsupported charset "UTF-7"'), {
+      type: 'charset.unsupported',
+      status: 415,
+    });
+
+    const res = await request(appThatThrows(error)).get('/boom');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.details).toEqual([]);
+  });
+
+  test('an unsupported Content-Encoding returns 400 VALIDATION_ERROR, not 415', async () => {
+    const res = await request(app)
+      .post('/api/health')
+      .set('Content-Type', 'application/json')
+      .set('Content-Encoding', 'bogus')
+      .send('{}');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
   test('AppError keeps its status, code, message and details', async () => {
     const details = [{ field: 'status', message: 'Not allowed' }];
     const res = await request(
@@ -83,6 +108,35 @@ describe('error response shape', () => {
       error: { code: 'INTERNAL', message: 'Something went wrong.', details: [] },
     });
     expect(JSON.stringify(res.body)).not.toContain('secret internal detail');
+  });
+
+  test('the real app in production never puts a stack in a 500', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.resetModules();
+    jest.unstable_mockModule('../../src/lib/prisma.js', () => ({
+      prisma: {
+        $queryRaw: async () => {
+          throw new Error('secret internal detail');
+        },
+      },
+    }));
+    const original = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      const { default: productionApp } = await import('../../src/app.js');
+
+      const res = await request(productionApp).get('/api/health');
+
+      expect(res.status).toBe(500);
+      expect(res.body).toEqual({
+        error: { code: 'INTERNAL', message: 'Something went wrong.', details: [] },
+      });
+      expect(JSON.stringify(res.body)).not.toContain('secret internal detail');
+    } finally {
+      process.env.NODE_ENV = original;
+      jest.resetModules();
+      jest.unmock('../../src/lib/prisma.js');
+    }
   });
 
   test('unknown errors outside production include the stack to help debugging', async () => {
