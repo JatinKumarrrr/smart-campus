@@ -1,26 +1,21 @@
 # Progress log
 
 ## Current status
-Phase: P0 · Next card: P0-T4 (design diagrams), then P0-T5 (design system and UI kit) before any P1 frontend card. P0-T1, P0-T2 and P0-T3 are all awaiting review and merge.
+Phase: P0 · P0-T1, P0-T2 and P0-T3 are done: reviewed and merged to `main` (PRs #1, #2 and #3, merge commits). Next card: P0-T4 (design diagrams), then P0-T5 (design system and UI kit) before any P1 frontend card.
 
-**Temporary dependency (stacked PRs):** the three cards are stacked, so that work can continue before the earlier PRs are reviewed.
-- `feat/P0-T2-server-skeleton` was branched from the unmerged `feat/P0-T1-monorepo-scaffold` at `a7cac43`, and PR #2 targets that branch.
-- `feat/P0-T3-client-skeleton` was branched from the unmerged `feat/P0-T2-server-skeleton` at `0cee381`, and PR #3 targets that branch.
-- Merge in order: PR #1, then PR #2, then PR #3. Use "Create a merge commit", not squash, so the later branches do not need rewriting.
-- After each merge, point the next PR at `main`. Remove this note after PR #3 is merged.
-- PR #2 also carries `0cee381`, a docs-only commit that adds the P0-T5 card to the Playbook.
-
-## Awaiting review
-These cards meet their acceptance checks but are not done under Playbook §11 until reviewed by the other developer and merged.
-- **P0-T1 · Monorepo scaffold (2026-11-05).** [PR #1](https://github.com/JatinKumarrrr/smart-campus/pull/1) is open, with no review yet. npm workspaces (`client`, `server`), root scripts from Playbook §2, Docker Compose with postgres:16 (`smartcampus_dev`, `smartcampus_test`), `.env.example`, `.gitignore`, ESLint + Prettier, README skeleton. Verified: `npm install`, `npm run db:up` (container healthy, both databases exist) and `npm run lint` all succeed.
-- **P0-T2 · Server skeleton and database (2026-11-05).** [PR #2](https://github.com/JatinKumarrrr/smart-campus/pull/2) is open, with no review yet, and targets the P0-T1 branch. Express app and server, Zod-validated env, Prisma schema copied unchanged from Playbook §4, migration `20261105004252_init`, `lib/` helpers, error handler with the SDLC §15 shape, `GET /api/health`, Jest + Supertest on `smartcampus_test`, `resetDb` helper. Verified: `init` applied to empty `smartcampus_dev` and `smartcampus_test` (10 locked tables each, neither database needed a reset), server test suite passes (21 tests in 4 suites), health and 404 checked against a running server, `npm run lint` and `prettier --check .` are clean. Root `npm test` did not fully pass until P0-T3 added the client's test tooling.
-- **P0-T3 · Client skeleton (2026-11-05).** [PR #3](https://github.com/JatinKumarrrr/smart-campus/pull/3) is open, with no review yet, and targets the P0-T2 branch. Vite + React 18, minimal MUI theme, React Router with plain public and staff layouts, placeholder pages for all 17 SDLC §17 paths plus `/`, Axios instance (`/api`, `withCredentials`), TanStack Query provider, Vite proxy to port 4000, Vitest + React Testing Library. Verified: root `npm test` passes (server 21 tests in 4 suites, client 23 tests in 1 file), `npm run lint`, `prettier --check .` and `npm run build` are clean, `/api/health` returns `{"data":{"status":"ok"}}` through the Vite proxy, all 18 routes checked in headless Edge with the home page showing "API OK", five public pages (`/`, `/r/:roomToken`, `/find`, `/track/:code`, `/login`) checked under 360 px emulation with no sideways scrolling, and only `react@18.3.1` and `react-dom@18.3.1` are installed. No authentication code, by design: `AuthContext`, `ProtectedRoute` and the 401 redirect belong to P1-T4.
+## Completed cards
+Each was reviewed and merged to `main`.
+- **P0-T1 · Monorepo scaffold (2026-11-05), done.** [PR #1](https://github.com/JatinKumarrrr/smart-campus/pull/1) was reviewed and merged. npm workspaces (`client`, `server`), root scripts from Playbook §2, Docker Compose with postgres:16 (`smartcampus_dev`, `smartcampus_test`), `.env.example`, `.gitignore`, ESLint + Prettier, README skeleton. Verified: `npm install`, `npm run db:up` (container healthy, both databases exist) and `npm run lint` all succeed.
+- **P0-T2 · Server skeleton and database (2026-11-05), done.** [PR #2](https://github.com/JatinKumarrrr/smart-campus/pull/2) was reviewed and merged. Express app and server, Zod-validated env, Prisma schema copied unchanged from Playbook §4, migration `20261105004252_init`, `lib/` helpers, error handler with the SDLC §15 shape, `GET /api/health`, Jest + Supertest on `smartcampus_test`, `resetDb` helper. Verified: `init` applied to empty `smartcampus_dev` and `smartcampus_test` (10 locked tables each, neither database needed a reset), server test suite passes (21 tests in 4 suites), health and 404 checked against a running server, `npm run lint` and `prettier --check .` are clean. Root `npm test` did not fully pass until P0-T3 added the client's test tooling.
+- **P0-T3 · Client skeleton (2026-11-05), done.** [PR #3](https://github.com/JatinKumarrrr/smart-campus/pull/3) was reviewed and merged. Vite + React 18, minimal MUI theme, React Router with plain public and staff layouts, placeholder pages for all 17 SDLC §17 paths plus `/`, Axios instance (`/api`, `withCredentials`), TanStack Query provider, Vite proxy to port 4000, Vitest + React Testing Library. Verified: root `npm test` passes (server 21 tests in 4 suites, client 23 tests in 1 file), `npm run lint`, `prettier --check .` and `npm run build` are clean, `/api/health` returns `{"data":{"status":"ok"}}` through the Vite proxy, all 18 routes checked in headless Edge with the home page showing "API OK", five public pages (`/`, `/r/:roomToken`, `/find`, `/track/:code`, `/login`) checked under 360 px emulation with no sideways scrolling, and only `react@18.3.1` and `react-dom@18.3.1` are installed. No authentication code, by design: `AuthContext`, `ProtectedRoute` and the 401 redirect belong to P1-T4.
 
 ## Decisions and assumptions
 None of these change a LOCKED decision.
 - **ESLint 9, not 10.** `eslint-plugin-react` does not support ESLint 10 yet. Revisit when it does.
 - **Client packages and versions are recorded in [decision 0002](decisions/0002-client-tooling.md).** This covers the seven approved packages outside SDLC §12, and why `react-router-dom` stays on 7 and `jsdom` on 29.
 - **`eslint-plugin-react` is installed. `eslint-plugin-react-hooks` is deferred** by the project owner's decision, so ESLint does not check how hooks are used. `react/prop-types` is off. See decision 0002.
+- **Auth context follows the Playbook (P1-T4).** `AuthContext` and `ProtectedRoute` are not built before then.
+- **Demo data footer → P0-T5.** The footer that marks demo data belongs to the design system card.
 - **P0-T3 has the minimal theme only.** Dark mode, fonts, tokens, shells, shared components and `/styleguide` belong to P0-T5. `PublicLayout` and `StaffLayout` are temporary.
 - **Client tests fake only the API call.** They render the real routes in `MemoryRouter` and check them against a list written by hand in the test file.
 - **Root `npm run lint` is `eslint .`.** It covers both workspaces and the root files using the root `eslint.config.js`.
@@ -36,6 +31,7 @@ None of these change a LOCKED decision.
 - **A local `.env` was created on the dev machine** with generated development-only values. It is git-ignored. Each developer creates their own.
 
 ## Known issues
+- **Deployment items for P5-T3:** Express must serve `client/dist` with SPA fallback; the Render build runs `npm ci && npm run build && npx prisma migrate deploy`; `NODE_ENV=production` must be set. The root `postinstall` runs `prisma generate`, so it must work on the build machine.
 - **Scripts that do not work yet:** `seed` and `smoke` call code that later cards add. `scripts/smoke.js` does not exist yet. `npm start` runs the API only, and does not serve `client/dist` yet.
 - **Staff pages are open until P1-T4.** Nothing checks login in the client yet, and these pages hold placeholders only.
 - **Unknown client URLs show a blank page.** No card has asked for a client 404 page, so none was added.

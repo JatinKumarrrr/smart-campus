@@ -18,8 +18,14 @@ function toErrorBody(err, exposeStack) {
     };
   }
 
-  // Thrown by express.json() for a malformed or oversized body.
-  if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') {
+  // Thrown by express.json() for a malformed or oversized body, or an unsupported charset or
+  // Content-Encoding header. All are the client's mistake, so 400 rather than body-parser's 415.
+  if (
+    err.type === 'entity.parse.failed' ||
+    err.type === 'entity.too.large' ||
+    err.type === 'charset.unsupported' ||
+    err.type === 'encoding.unsupported'
+  ) {
     return {
       status: 400,
       code: 'VALIDATION_ERROR',

@@ -17,6 +17,7 @@
     "seed": "npm run seed -w server",
     "test": "npm test -w server && npm test -w client",
     "lint": "eslint .",
+    "postinstall": "prisma generate --schema server/prisma/schema.prisma",
     "build": "npm run build -w client",
     "start": "npm start -w server",
     "smoke": "node scripts/smoke.js"

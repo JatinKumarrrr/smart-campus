@@ -14,5 +14,6 @@ export async function resetDb(client = prisma) {
     SELECT tablename FROM pg_tables
     WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
   const names = tables.map(({ tablename }) => `"${tablename}"`).join(', ');
+  // Unsafe is OK here: the names come from pg_tables above, never from user input.
   await client.$executeRawUnsafe(`TRUNCATE TABLE ${names} RESTART IDENTITY CASCADE`);
 }

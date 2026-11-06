@@ -29,6 +29,10 @@ npm run seed
 npm run dev
 ```
 
+`npm install` also runs `prisma generate` (a root `postinstall` script), so the Prisma client is
+ready without a separate step. If you change `server/prisma/schema.prisma`, run `npm install` again
+or `npx prisma generate --schema server/prisma/schema.prisma`.
+
 ## Scripts
 
 Run these from the repository root.

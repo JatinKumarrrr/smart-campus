@@ -1,6 +1,6 @@
 # 0002: Client packages and version choices
 
-**Card:** P0-T3 · **Date:** 2026-11-05 · **Status:** Approved by the project owner, awaiting PR review
+**Card:** P0-T3 · **Date:** 2026-11-05 · **Status:** Accepted
 
 SDLC §12 says no dependency beyond its list may be added without a decision note. This note records the seven packages P0-T3 adds outside that list, and the versions chosen for all client packages. No LOCKED decision changes here.
 
