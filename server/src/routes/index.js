@@ -3,11 +3,13 @@ import * as healthController from '../controllers/healthController.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 import authRouter from './auth.js';
 import masterDataRouter from './masterData.js';
+import qrRouter from './qr.js';
 
 const router = Router();
 
 router.get('/health', asyncHandler(healthController.check));
 router.use('/auth', authRouter);
 router.use(masterDataRouter);
+router.use(qrRouter);
 
 export default router;

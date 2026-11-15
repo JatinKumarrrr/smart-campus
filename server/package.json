@@ -23,6 +23,7 @@
     "express-rate-limit": "8.7.4",
     "jsonwebtoken": "9.0.3",
     "nanoid": "5.1.16",
+    "qrcode": "1.5.4",
     "zod": "^4.6.7"
   }
 }
