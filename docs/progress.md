@@ -1,7 +1,7 @@
 # Progress log
 
 ## Current status
-Phase: P1 · **P0 is complete:** P0-T1 to P0-T5 are done and merged to `main` (merge commits; PR #6 merged 2026-11-06). P1-T1 (staff authentication) is done; its PR is waiting for review and merge. Next card: P1-T2 (master data API).
+Phase: P1 · **P0 is complete:** P0-T1 to P0-T5 are done and merged to `main` (merge commits; PR #6 merged 2026-11-06). P1-T1 (staff authentication) is merged ([PR #7](https://github.com/JatinKumarrrr/smart-campus/pull/7)). P1-T2 (master data API) is done; its PR is waiting for review and merge. Next card: P1-T3 (QR generation).
 
 Repository location: the repo moved to `D:\smart-campus` after a storage issue on the old drive. Git's `safe.directory` was added for the new path and the npm workspace links were rebuilt (`npm install`).
 
@@ -22,7 +22,7 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
     - `npm run lint`, `prettier --check .` and `npm run build` are clean, and there is one `react@18.3.1`.
     - Headless Edge at 360 px and 1440 px, in light and dark, for `/`, `/styleguide`, `/admin` and the 404 page: no sideways scrolling, "API OK" visible, font loaded.
   - **HawkScan was not run.** The project owner skipped it (no `HAWK_API_KEY`).
-- **P1-T1 · Staff authentication (2026-11-15), done.** PR waiting for review, then merge.
+- **P1-T1 · Staff authentication (2026-11-15), done.** [PR #7](https://github.com/JatinKumarrrr/smart-campus/pull/7) was reviewed and merged.
   - **Endpoints:** `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`. Login is rate limited to 10 per 15 min per IP from `RATE_LIMITS.login`.
   - **Auth:** bcryptjs cost 10; JWT HS256, 8 h, in the `sc_token` cookie (httpOnly, SameSite=Lax, Secure in production). `requireAuth` reloads the user so a deactivated account loses access at once; `requireRole(...roles)` returns 403. Unknown email, wrong password and inactive user get the same 401 body, each after one bcrypt check.
   - **Also added:** `server/src/config/rules.js` (copied unchanged from Playbook §5), `validate` middleware (`req.validated`), `lib/passwords.js`, `lib/tokens.js`, `lib/authCookie.js`, `tests/helpers/factories.js`.
@@ -30,6 +30,14 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
   - **Packages (server, exact):** `bcryptjs` 3.0.3, `jsonwebtoken` 9.0.3, `cookie-parser` 1.4.7, `express-rate-limit` 8.7.4. `npm audit` still 23 warnings, none in these packages. See [decision 0004](decisions/0004-auth-and-seed-v1.md).
   - **Verified:** root `npm test` passes (server 54 tests in 6 suites, client 89 tests in 3 files, run from `D:\smart-campus`); `npm run lint` and `prettier --check .` clean; two deliberate code breaks (skip the dummy hash, let every role through `requireRole`) each made a test fail; `npm run seed` run twice on `smartcampus_dev`; login, `/me`, wrong password, unknown email and logout checked with curl against a running server.
   - **HawkScan was not run.** Skipped by the project owner.
+- **P1-T2 · Master data API (2026-11-15), done.** PR waiting for review, then merge.
+  - **Endpoints (SDLC §15):** `GET`, `POST`, `PATCH /:id` for `/api/departments`, `/api/asset-types`, `/api/blocks`, `/api/rooms`, `/api/assets`, `/api/users`, Admin only. `GET /api/assets/:id` is also open to technicians. No DELETE: deactivate with `isActive: false`, retire assets with `status: RETIRED`. Asset types cannot be deactivated (no column).
+  - **Rules:** random 10-character `qrToken` (nanoid `customAlphabet`) for rooms and assets; asset code suggested as `<prefix>-<block>-<room>-<nn>` when missing; `passwordHash` never selected; technician needs a department (checked after the change); an admin cannot deactivate themself or change their own role (409); unique values → 409 CONFLICT via the error handler; strict bodies; lists with `page`/`pageSize`/`meta` and the approved filters.
+  - **Also changed:** `validate` now also fills `req.validatedQuery` and `req.validatedParams`; error handler maps Prisma P2002 → 409 and P2025 → 404; test helpers `tests/helpers/auth.js` (signed cookies, so tests do not hit the login rate limit) and new factories.
+  - **Seed v1 part 2:** blocks 32 and 33, 24 rooms, 72 assets (all 9 types, AC-32-204-01 included). Seeded tokens are fixed-seed so a reseed gives the same QR codes; API tokens stay fully random.
+  - **Package (server, exact):** `nanoid` 5.1.16. See [decision 0005](decisions/0005-master-data-and-seed-v1-part-2.md).
+  - **Verified:** root `npm test` passes (server 154 tests in 16 suites, client 89 tests in 3 files, run from `D:\smart-campus`); `npm run lint` and `prettier --check .` clean; `npm run seed` run twice on `smartcampus_dev` (2 blocks, 24 rooms, 72 assets each time); curl against a running server: 401 without login, admin list and create (code `FAN-32-204-01` suggested), duplicate code 409, no `passwordHash` in `/api/users`, technician 403. The curl test asset was deleted afterwards.
+  - **Not done this card:** the deliberate code-break step (skipped by the project owner). **HawkScan was not run** (skipped by the project owner, no `HAWK_API_KEY`).
 
 ## Decisions and assumptions
 None of these change a LOCKED decision.
@@ -37,6 +45,7 @@ None of these change a LOCKED decision.
 - **Client packages and versions are recorded in [decision 0002](decisions/0002-client-tooling.md).** This covers the seven approved packages outside SDLC §12, and why `react-router-dom` stays on 7 and `jsdom` on 29.
 - **`eslint-plugin-react` is installed. `eslint-plugin-react-hooks` is deferred** by the project owner's decision, so ESLint does not check how hooks are used. `react/prop-types` is off. See decision 0002.
 - **Auth details and seed v1: [decision 0004](decisions/0004-auth-and-seed-v1.md).** Cookie `sc_token`, `requireAuth` reloads the user, asset type → department mapping, seed script runs with `node`.
+- **Master data API and seed v1 part 2: [decision 0005](decisions/0005-master-data-and-seed-v1-part-2.md).** Fixed-seed qrTokens for seeded rows only, no deactivate for asset types, self-lockout guard, unique values → 409.
 - **Auth context follows the Playbook (P1-T4).** `AuthContext` and `ProtectedRoute` are not built before then.
 - **Design system: [decision 0003](decisions/0003-design-system.md).** DESIGN.md overrides SDLC §17 "Design rules". Every colour lives in `client/src/theme.js`, and an ESLint rule blocks hex/rgb/hsl strings elsewhere in `client/src`.
 - **`/styleguide` is the only added route.** It is approved, open, inside StaffShell and not in the sidebar.
