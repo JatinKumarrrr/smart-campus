@@ -1,13 +1,15 @@
 import { Route, Routes } from 'react-router-dom';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
 import PublicShell from './components/PublicShell.jsx';
 import StaffShell from './components/StaffShell.jsx';
+import { ADMIN, TECHNICIAN } from './lib/roles.js';
 import HomePage from './pages/HomePage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import StyleguidePage from './pages/StyleguidePage.jsx';
 
 // Screens from SDLC report section 17, plus the home page and /styleguide (P0-T5).
-// Staff routes are open until P1-T4 adds login protection.
 export const publicRoutes = [
   { path: '/', element: <HomePage /> },
   { path: '/r/:roomToken', title: 'Room page' },
@@ -17,29 +19,35 @@ export const publicRoutes = [
   { path: '/submitted/:code', title: 'Confirmation' },
   { path: '/track', title: 'Tracking' },
   { path: '/track/:code', title: 'Tracking' },
-  { path: '/login', title: 'Staff login' },
+  { path: '/login', title: 'Staff login', element: <LoginPage /> },
 ];
 
+const ADMIN_ONLY = [ADMIN];
+const ANY_STAFF = [ADMIN, TECHNICIAN];
+
+// `roles` is who may open the page (SDLC sections 7 and 17; decision 0007). Routes without
+// `roles` are open to everyone.
 export const staffRoutes = [
-  { path: '/admin', title: 'Dashboard' },
-  { path: '/admin/tickets', title: 'Ticket queue' },
-  { path: '/tickets/:id', title: 'Ticket detail' },
-  { path: '/tech', title: 'My jobs' },
-  { path: '/assets', title: 'Assets list' },
-  { path: '/assets/:id', title: 'Asset detail' },
-  { path: '/admin/locations', title: 'Blocks and rooms' },
-  { path: '/admin/settings', title: 'Departments, asset types, users' },
-  { path: '/admin/qr-sheet/:blockId', title: 'Print QR sheet' },
+  { path: '/admin', title: 'Dashboard', roles: ADMIN_ONLY },
+  { path: '/admin/tickets', title: 'Ticket queue', roles: ADMIN_ONLY },
+  { path: '/tickets/:id', title: 'Ticket detail', roles: ANY_STAFF },
+  { path: '/tech', title: 'My jobs', roles: ANY_STAFF },
+  { path: '/assets', title: 'Assets list', roles: ANY_STAFF },
+  { path: '/assets/:id', title: 'Asset detail', roles: ANY_STAFF },
+  { path: '/admin/locations', title: 'Blocks and rooms', roles: ADMIN_ONLY },
+  { path: '/admin/settings', title: 'Departments, asset types, users', roles: ADMIN_ONLY },
+  { path: '/admin/qr-sheet/:blockId', title: 'Print QR sheet', roles: ADMIN_ONLY },
   // Design system preview. Open, and deliberately not in the sidebar (decision 0003).
   { path: '/styleguide', title: 'Styleguide', element: <StyleguidePage /> },
 ];
 
-function renderRoute({ path, title, element }, contained) {
+function renderRoute({ path, title, element, roles }, contained) {
+  const page = element ?? <PlaceholderPage title={title} contained={contained} />;
   return (
     <Route
       key={path}
       path={path}
-      element={element ?? <PlaceholderPage title={title} contained={contained} />}
+      element={roles ? <ProtectedRoute roles={roles}>{page}</ProtectedRoute> : page}
     />
   );
 }

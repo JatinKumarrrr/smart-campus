@@ -1,8 +1,8 @@
 import { screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import apiClient from './api/client.js';
 import { publicRoutes, staffRoutes } from './routes.jsx';
-import { renderAt } from './test/renderApp.jsx';
+import { ADMIN_USER, mockApi, renderAt } from './test/renderApp.jsx';
 
 const PUBLIC = 'public-shell';
 const STAFF = 'staff-shell';
@@ -78,10 +78,6 @@ const expectedRoutes = [
 ];
 
 describe('routes', () => {
-  beforeEach(() => {
-    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: { status: 'ok' } } });
-  });
-
   it('defines exactly the 19 expected routes', () => {
     const defined = [...publicRoutes, ...staffRoutes].map((route) => route.path).sort();
     expect(defined).toEqual(expectedRoutes.map((route) => route.path).sort());
@@ -89,9 +85,12 @@ describe('routes', () => {
   });
 
   it.each(expectedRoutes)('$url renders "$heading"', async ({ url, heading, layout, param }) => {
+    // Staff pages need a signed-in admin. /login is a guest page (a signed-in user is sent away).
+    mockApi({ user: layout === STAFF ? ADMIN_USER : null });
     renderAt(url);
 
-    expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    // Staff pages appear once the session check ("who am I?") has finished.
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
     expect(screen.getByTestId(layout)).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
@@ -111,7 +110,7 @@ describe('routes', () => {
 
 describe('unknown URLs', () => {
   it('show the styled "Page not found" page inside the public shell', async () => {
-    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: { status: 'ok' } } });
+    mockApi();
     renderAt('/no/such/page');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
@@ -123,7 +122,7 @@ describe('unknown URLs', () => {
 
 describe('API status in the footer', () => {
   it('shows a loading skeleton, then "API OK" from /api/health on the home page', async () => {
-    const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: { status: 'ok' } } });
+    const { get } = mockApi();
 
     renderAt('/');
 
@@ -134,7 +133,10 @@ describe('API status in the footer', () => {
   });
 
   it('shows an error when the API call fails', async () => {
-    vi.spyOn(apiClient, 'get').mockRejectedValue(new Error('Network Error'));
+    mockApi().get.mockImplementation(async (url) => {
+      if (url === '/auth/me') throw Object.assign(new Error('401'), { response: { status: 401 } });
+      throw new Error('Network Error');
+    });
 
     renderAt('/');
 
@@ -143,7 +145,10 @@ describe('API status in the footer', () => {
   });
 
   it('shows an error when the response is not ok', async () => {
-    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: { status: 'down' } } });
+    mockApi().get.mockImplementation(async (url) => {
+      if (url === '/auth/me') throw Object.assign(new Error('401'), { response: { status: 401 } });
+      return { data: { data: { status: 'down' } } };
+    });
 
     renderAt('/');
 
@@ -160,7 +165,7 @@ describe('API client', () => {
 
 describe('landing page', () => {
   it('shows the hero, the three steps and the main actions', async () => {
-    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: { status: 'ok' } } });
+    mockApi();
     renderAt('/');
 
     expect(screen.getByText('Scan. Report. Fixed.')).toBeInTheDocument();
