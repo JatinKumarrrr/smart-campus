@@ -31,17 +31,40 @@ export function axios401(message = 'Authentication is required.') {
 
 // Fakes the API calls the app makes on every page: the health chip and "who am I?".
 // `user` is who /auth/me returns (null: nobody is signed in, so it answers 401).
-// Returns the spies so a test can add behaviour for POST calls or check calls.
-export function mockApi({ user = null } = {}) {
-  const get = vi.spyOn(apiClient, 'get').mockImplementation(async (url) => {
+// `routes` answers other GET calls by URL: a response body ({ data, meta }), or a function
+// (params) => body that may throw (to fake an error) or return a promise (to stay loading).
+// Returns the spies so a test can add behaviour for POST/PATCH calls or check calls.
+export function mockApi({ user = null, routes = {} } = {}) {
+  const get = vi.spyOn(apiClient, 'get').mockImplementation(async (url, config) => {
     if (url === '/auth/me') {
       if (user) return { data: { data: user } };
       throw axios401();
     }
+    if (Object.hasOwn(routes, url)) {
+      const route = routes[url];
+      const body = typeof route === 'function' ? await route(config?.params ?? {}) : route;
+      return { data: body };
+    }
     return { data: { data: { status: 'ok' } } };
   });
   const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: { data: {} } });
-  return { get, post };
+  const patch = vi.spyOn(apiClient, 'patch').mockResolvedValue({ data: { data: {} } });
+  return { get, post, patch };
+}
+
+// An API error as Axios throws it: { response: { status, data: { error } } }.
+export function apiError(
+  status,
+  { code = 'ERROR', message = 'Request failed.', details = [] } = {},
+) {
+  return Object.assign(new Error(`Request failed with status code ${status}`), {
+    response: { status, data: { error: { code, message, details } } },
+  });
+}
+
+// One page of a list, as the API returns it.
+export function listPage(rows, { page = 1, pageSize = 20, total = rows.length } = {}) {
+  return { data: rows, meta: { page, pageSize, total } };
 }
 
 // Shows the current URL, so tests can check where a redirect ended up.

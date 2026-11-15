@@ -1,4 +1,5 @@
 import {
+  Alert,
   Button,
   CircularProgress,
   Dialog,
@@ -10,6 +11,7 @@ import {
 
 // Asks the user to confirm an action. Use tone="danger" for destructive actions: the confirm
 // button turns red and focus starts on Cancel, so Enter does not confirm by accident.
+// `error` shows why the action failed (for example the server's 409 message), inside the dialog.
 export default function ConfirmDialog({
   open,
   title,
@@ -18,6 +20,7 @@ export default function ConfirmDialog({
   cancelLabel = 'Cancel',
   tone = 'primary',
   loading = false,
+  error,
   onConfirm,
   onCancel,
 }) {
@@ -34,9 +37,14 @@ export default function ConfirmDialog({
       <DialogTitle id="confirm-dialog-title" sx={{ fontWeight: 700 }}>
         {title}
       </DialogTitle>
-      {message && (
+      {(message || error) && (
         <DialogContent>
-          <DialogContentText id="confirm-dialog-message">{message}</DialogContentText>
+          {message && <DialogContentText id="confirm-dialog-message">{message}</DialogContentText>}
+          {error && (
+            <Alert severity="error" role="alert" sx={{ mt: message ? 2 : 0 }}>
+              {error}
+            </Alert>
+          )}
         </DialogContent>
       )}
       <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>

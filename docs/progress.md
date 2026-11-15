@@ -1,7 +1,7 @@
 # Progress log
 
 ## Current status
-Phase: P1 · **P0 is complete:** P0-T1 to P0-T5 are done and merged to `main` (merge commits; PR #6 merged 2026-11-06). P1-T1 (staff authentication) is merged ([PR #7](https://github.com/JatinKumarrrr/smart-campus/pull/7)). P1-T2 (master data API) is merged ([PR #8](https://github.com/JatinKumarrrr/smart-campus/pull/8)). P1-T3 (QR generation) is merged ([PR #9](https://github.com/JatinKumarrrr/smart-campus/pull/9)). P1-T4 (login and protected routes) is done; its PR is waiting for review and merge. Next card: P1-T5 (admin master-data screens).
+Phase: P1 · **P0 is complete:** P0-T1 to P0-T5 are done and merged to `main` (merge commits; PR #6 merged 2026-11-06). P1-T1 (staff authentication) is merged ([PR #7](https://github.com/JatinKumarrrr/smart-campus/pull/7)). P1-T2 (master data API) is merged ([PR #8](https://github.com/JatinKumarrrr/smart-campus/pull/8)). P1-T3 (QR generation) is merged ([PR #9](https://github.com/JatinKumarrrr/smart-campus/pull/9)). P1-T4 (login and protected routes) is merged ([PR #10](https://github.com/JatinKumarrrr/smart-campus/pull/10)). P1-T5 (admin master-data screens) is done; its PR is waiting for review and merge. Next card: P1-T6 (QR print sheet).
 
 Repository location: the repo moved to `D:\smart-campus` after a storage issue on the old drive. Git's `safe.directory` was added for the new path and the npm workspace links were rebuilt (`npm install`).
 
@@ -45,7 +45,7 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
   - **Package (server, exact):** `qrcode` 1.5.4. `npm audit` is unchanged at 23 warnings.
   - **Verified:** root `npm test` passes (server 173 tests in 18 suites, client 89 tests in 3 files, run from `D:\smart-campus`); `npm run lint` and `prettier --check .` clean; curl against a running server with seeded data: 401 without login, 403 for a technician and 200 for the admin on all three endpoints, the room 204 and asset AC-32-204-01 URLs match `PUBLIC_APP_URL`, block 32 sheet has 12 rooms and 36 assets, unknown room → 404.
   - **Not done this card:** the deliberate code-break step and **HawkScan** (both skipped by the project owner). Scanning a printed code with a phone belongs to P1-T6.
-- **P1-T4 · Login and protected routes (2026-11-15), done.** PR waiting for review, then merge.
+- **P1-T4 · Login and protected routes (2026-11-15), done.** [PR #10](https://github.com/JatinKumarrrr/smart-campus/pull/10) was reviewed and merged.
   - **Client only:** the server, schema and routes are unchanged, and no package was added.
   - **Auth:** `AuthProvider` / `useAuth` read `GET /api/auth/me` through TanStack Query (401 = guest, other errors = "Can't check your session" with Try again). `ProtectedRoute` takes a list of roles. Admin → `/admin`, technician → `/tech` after login, and the user returns to the page they were sent from. A wrong role goes to the user's own home page. An admin may open `/tech`. `/styleguide` stays open.
   - **401 interceptor:** a 401 on any call except `/auth/login`, `/auth/me` and `/auth/logout` clears the cached user, so staff pages go to `/login` and public pages stay.
@@ -55,6 +55,21 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
     - **Deliberate break:** letting every role through `ProtectedRoute` made 5 tests fail (a technician on `/admin`, `/admin/tickets`, `/admin/locations`, `/admin/settings`, `/admin/qr-sheet/32`). The file was restored afterwards.
     - **Real app** (seeded database, API on 4000, Vite on 5173, headless Edge through the DevTools protocol): wrong password shows "Invalid email or password."; the technician logs in to `/tech`, refreshing keeps `/tech`, `/admin` redirects to `/tech`; Log out lands on `/login`; a guest opening `/tech` goes to `/login`; the admin returns to the page they came from and `/login` redirects an admin to `/admin`. No sideways scrolling on `/login` at 360 px and 1440 px, in light and dark.
   - **Not done this card:** **HawkScan was not run** (skipped by the project owner).
+- **P1-T5 · Admin master-data screens (2026-11-16), done.** PR waiting for review, then merge.
+  - **Screens:** `/admin/locations` (blocks on the left, the chosen block's rooms on the right, room QR dialog, link to each block's QR sheet), `/assets` (filters, create/edit dialog, retire), `/admin/settings` (tabs: departments, asset types, users).
+  - **Every list** has a skeleton, an empty state, an error state with Try again, and pagination. Filters, page and tab are kept in the URL.
+  - **Every create/edit** shows the API's 400 messages under the right fields, and "Already exists." on the right field for a 409. Edits send only the changed fields.
+  - **Deactivate and retire** ask first in `ConfirmDialog`; reactivate is one click. The admin's own Deactivate and Role are disabled, and a self-lockout 409 shows its message.
+  - **Server change (approved, Option A):** technicians may call `GET /api/assets` (list only). Create and edit stay Admin only; `/api/blocks`, `/api/rooms` and `/api/asset-types` stay Admin only, so technicians filter by search and status only. See [decision 0008](decisions/0008-admin-master-data-screens.md).
+  - **SDLC report follow-up for the project owner:** SDLC §7's permission matrix should read **"View asset list and detail: Technician read-only"**.
+  - **No package added.** Route paths and roles unchanged; the titles of `/assets` and `/admin/settings` are now "Assets" and "Settings". `ConfirmDialog` gained an optional `error` prop.
+  - **Verified:**
+    - Client: 209 tests in 8 files pass. They include new `locations.test.jsx`, `assets.test.jsx`, `settings.test.jsx` and `api/masterData.test.js`, one or more for each acceptance check and the states around it. `npm run lint`, `prettier --check .` and `npm run build` are clean.
+    - Server: `masterDataAccess.test.js` passes (43 tests: technician list → 200, technician create/edit → 403, no login → 401). The full server suite passes, 175 tests in 18 suites, when run with `--testTimeout=30000`. With the default 5 s timeout, 1–3 QR tests time out on this machine today (see Known issues).
+    - **Real app** (seeded database, Vite on 5173, headless Edge through the DevTools protocol), 37 of 37 checks passed. As the admin: a block code with a dash shows "Use 1–10 letters or digits." under Block code; a new room is created and a duplicate number shows "Already exists." under Number; the room QR shows; an asset created without a code gets `FAN-32-<room>-01`; search finds it; Retire asks first and works; the admin's own Deactivate is disabled. As a technician: the asset list shows with no Add, Edit or Retire buttons and no Block, Room or Type filters, the status filter works, and `/admin/locations` sends them to `/tech`. No sideways scrolling on the three screens at 360 px and 1440 px, in light and dark. The test rooms and assets were deleted afterwards (24 rooms, 72 assets again).
+    - curl-style check against the running API: technician `GET /api/assets` → 200 (72 assets), `GET /api/blocks` and `/api/asset-types` → 403, `POST /api/assets` → 403.
+  - **Review:** a medium code review found 10 items. Fixed 8: the rooms page now resets when the blocks page changes the shown block; the search box follows outside URL changes; saving a user refreshes the header; reactivate cannot be sent twice; bad `page`/`pageSize` in a link fall back to defaults; and three guards for lists over 100 rows. Regression tests were added. Not changed: one extra small blocks request on Locations (used for lookups), and "decision 0008 missing" (written in this card).
+  - **Not done this card:** the deliberate code-break step and **HawkScan** (both skipped by the project owner).
 
 ## Decisions and assumptions
 None of these change a LOCKED decision.
@@ -65,6 +80,7 @@ None of these change a LOCKED decision.
 - **Master data API and seed v1 part 2: [decision 0005](decisions/0005-master-data-and-seed-v1-part-2.md).** Fixed-seed qrTokens for seeded rows only, no deactivate for asset types, self-lockout guard, unique values → 409.
 - **QR endpoints: [decision 0006](decisions/0006-qr-generation.md).** Admin only, block sheet leaves out inactive rooms and retired assets, no `qrToken` in the sheet.
 - **Client auth: [decision 0007](decisions/0007-client-auth.md).** Session from `/auth/me` in the Query cache, role list per route, 401 interceptor clears the user, admin may open `/tech`, sidebar hides links by role.
+- **Admin master-data screens: [decision 0008](decisions/0008-admin-master-data-screens.md).** Technicians may read the asset list (search and status filters only), API field errors shown on fields (409 → "Already exists."), PATCH sends only changed fields, filters in the URL, dropdowns load up to 100 rows.
 - **Design system: [decision 0003](decisions/0003-design-system.md).** DESIGN.md overrides SDLC §17 "Design rules". Every colour lives in `client/src/theme.js`, and an ESLint rule blocks hex/rgb/hsl strings elsewhere in `client/src`.
 - **`/styleguide` is the only added route.** It is approved, open, inside StaffShell and not in the sidebar.
 - **Shells are told apart in tests by `data-testid`** (`public-shell`, `staff-shell`), not by header text.
@@ -91,8 +107,10 @@ None of these change a LOCKED decision.
 - **`npm audit` reports 23 warnings (3 low, 17 moderate, 3 high). None were force-fixed.** The count did not change in P0-T3, and none of the warnings name a package P0-T3 added.
   - The 3 high all trace to `deepmerge-ts`, inside the `prisma` CLI. The only fix offered is Prisma 7, a breaking change. See decision 0001.
   - The low and moderate warnings are in `jest` and `nodemon` packages, which are development only. The suggested fixes are breaking (for example `jest@25`, far older than the installed version).
-- **Client bundle is about 810 kB (259 kB gzipped).** Vite warns above 500 kB. Code-splitting is left for P5 (decision 0003).
+- **Client bundle is about 898 kB (283 kB gzipped) after P1-T5** (was 810 kB). Vite warns above 500 kB. Code-splitting is left for P5 (decision 0003).
 - **Staff top-bar search is a placeholder** until its card.
+- **QR tests time out when the laptop runs on battery.** On 2026-11-16, on battery (66%), the CPU was heavily throttled (a simple loop took about 14 times longer than normal). 1–3 tests in `tests/api/qr.test.js` and `tests/unit/qr.test.js` then exceeded Jest's 5 s timeout. All 175 server tests pass with `--testTimeout=30000`. Run the suite on mains power; if it keeps happening, consider a longer timeout for the QR tests.
+- **SDLC §7 permission matrix** should be updated to "View asset list and detail: Technician read-only" (decision 0008). The project owner will edit the report.
 - **HawkScan has not been run.** The `hawk` CLI is not installed and `HAWK_API_KEY` is not set. No DAST scan result exists for this code.
 - **ESLint 9.39.5 is marked as no longer supported by npm.** See the decision above.
 - **Jest prints an `ExperimentalWarning` about VM Modules on each run.** This is expected. See decision 0001.
