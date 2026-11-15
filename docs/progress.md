@@ -1,7 +1,9 @@
 # Progress log
 
 ## Current status
-Phase: P0 · P0-T1 to P0-T4 are done and merged to `main` (merge commits). P0-T5 is done; its PR is waiting for light review and merge. After that, P0 is complete. Next card: P1-T1 (staff authentication).
+Phase: P1 · **P0 is complete:** P0-T1 to P0-T5 are done and merged to `main` (merge commits; PR #6 merged 2026-11-06). P1-T1 (staff authentication) is done; its PR is waiting for review and merge. Next card: P1-T2 (master data API).
+
+Repository location: the repo moved to `D:\smart-campus` after a storage issue on the old drive. Git's `safe.directory` was added for the new path and the npm workspace links were rebuilt (`npm install`).
 
 ## Completed cards
 Each was reviewed and merged to `main`, except where an entry says otherwise.
@@ -9,7 +11,7 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
 - **P0-T2 · Server skeleton and database (2026-11-05), done.** [PR #2](https://github.com/JatinKumarrrr/smart-campus/pull/2) was reviewed and merged. Express app and server, Zod-validated env, Prisma schema copied unchanged from Playbook §4, migration `20261105004252_init`, `lib/` helpers, error handler with the SDLC §15 shape, `GET /api/health`, Jest + Supertest on `smartcampus_test`, `resetDb` helper. Verified: `init` applied to empty `smartcampus_dev` and `smartcampus_test` (10 locked tables each, neither database needed a reset), server test suite passes (21 tests in 4 suites), health and 404 checked against a running server, `npm run lint` and `prettier --check .` are clean. Root `npm test` did not fully pass until P0-T3 added the client's test tooling.
 - **P0-T3 · Client skeleton (2026-11-05), done.** [PR #3](https://github.com/JatinKumarrrr/smart-campus/pull/3) was reviewed and merged. Vite + React 18, minimal MUI theme, React Router with plain public and staff layouts, placeholder pages for all 17 SDLC §17 paths plus `/`, Axios instance (`/api`, `withCredentials`), TanStack Query provider, Vite proxy to port 4000, Vitest + React Testing Library. Verified: root `npm test` passes (server 21 tests in 4 suites, client 23 tests in 1 file), `npm run lint`, `prettier --check .` and `npm run build` are clean, `/api/health` returns `{"data":{"status":"ok"}}` through the Vite proxy, all 18 routes checked in headless Edge with the home page showing "API OK", five public pages (`/`, `/r/:roomToken`, `/find`, `/track/:code`, `/login`) checked under 360 px emulation with no sideways scrolling, and only `react@18.3.1` and `react-dom@18.3.1` are installed. No authentication code, by design: `AuthContext`, `ProtectedRoute` and the 401 redirect belong to P1-T4.
 - **P0-T4 · Design diagrams (2026-11-06), done.** Docs only, no app code. Light review, then merged. Eight Mermaid sources in `docs/diagrams/*.mmd`, each with a PNG, and `docs/diagrams/README.md`, which maps each diagram to its SDLC section. They start from Playbook §10, with these changes: "View landing page" added to the use case; the dashboard shown as Admin-only, per SDLC §7; the ER diagram generated from `schema.prisma` with key fields, plus the `possibleDuplicateOf` and `suggestedTicket` relationships. Rendered with a one-off `npx -y @mermaid-js/mermaid-cli`; `package.json` and the lockfile are unchanged. HawkScan was not run (docs-only change).
-- **P0-T5 · Design system and UI kit (2026-11-06), done.** [PR #6](https://github.com/JatinKumarrrr/smart-campus/pull/6) is waiting for light review, then merge.
+- **P0-T5 · Design system and UI kit (2026-11-06), done.** [PR #6](https://github.com/JatinKumarrrr/smart-campus/pull/6) was reviewed and merged on 2026-11-06.
   - **Theme:** the "Midnight" theme (near-black navy, one violet accent), in light and dark, in `client/src/theme.js`. The mode follows the system and is remembered per browser. Plus Jakarta Sans loads via a Google Fonts link. The project owner chose Midnight from 3 variants on `/styleguide`; the other two and the switcher were then removed, and DESIGN.md's brand tokens were updated.
   - **Shells:** `PublicShell` (glass sticky header) and `StaffShell` (collapsible sidebar, drawer on phones, top bar with title, search placeholder, theme toggle, user menu placeholder) replace `PublicLayout` and `StaffLayout`.
   - **Shared components:** PageHeader, StatCard (count-up), StatusChip, PriorityChip, RiskGauge, Timeline, EmptyState (4 SVG illustrations), skeleton loaders, ThemeToggle, ConfirmDialog, PageTransition, AnimatedCheck, and a footer with the "Demo data" label and a small "API OK" chip.
@@ -20,12 +22,21 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
     - `npm run lint`, `prettier --check .` and `npm run build` are clean, and there is one `react@18.3.1`.
     - Headless Edge at 360 px and 1440 px, in light and dark, for `/`, `/styleguide`, `/admin` and the 404 page: no sideways scrolling, "API OK" visible, font loaded.
   - **HawkScan was not run.** The project owner skipped it (no `HAWK_API_KEY`).
+- **P1-T1 · Staff authentication (2026-11-15), done.** PR waiting for review, then merge.
+  - **Endpoints:** `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`. Login is rate limited to 10 per 15 min per IP from `RATE_LIMITS.login`.
+  - **Auth:** bcryptjs cost 10; JWT HS256, 8 h, in the `sc_token` cookie (httpOnly, SameSite=Lax, Secure in production). `requireAuth` reloads the user so a deactivated account loses access at once; `requireRole(...roles)` returns 403. Unknown email, wrong password and inactive user get the same 401 body, each after one bcrypt check.
+  - **Also added:** `server/src/config/rules.js` (copied unchanged from Playbook §5), `validate` middleware (`req.validated`), `lib/passwords.js`, `lib/tokens.js`, `lib/authCookie.js`, `tests/helpers/factories.js`.
+  - **Seed v1 part 1:** 5 departments, 9 asset types (mapping in decision 0004), `admin@campus.test` and 5 technicians, passwords from `SEED_PASSWORD` only. Root `npm run seed` is now `node server/prisma/seed.js`.
+  - **Packages (server, exact):** `bcryptjs` 3.0.3, `jsonwebtoken` 9.0.3, `cookie-parser` 1.4.7, `express-rate-limit` 8.7.4. `npm audit` still 23 warnings, none in these packages. See [decision 0004](decisions/0004-auth-and-seed-v1.md).
+  - **Verified:** root `npm test` passes (server 54 tests in 6 suites, client 89 tests in 3 files, run from `D:\smart-campus`); `npm run lint` and `prettier --check .` clean; two deliberate code breaks (skip the dummy hash, let every role through `requireRole`) each made a test fail; `npm run seed` run twice on `smartcampus_dev`; login, `/me`, wrong password, unknown email and logout checked with curl against a running server.
+  - **HawkScan was not run.** Skipped by the project owner.
 
 ## Decisions and assumptions
 None of these change a LOCKED decision.
 - **ESLint 9, not 10.** `eslint-plugin-react` does not support ESLint 10 yet. Revisit when it does.
 - **Client packages and versions are recorded in [decision 0002](decisions/0002-client-tooling.md).** This covers the seven approved packages outside SDLC §12, and why `react-router-dom` stays on 7 and `jsdom` on 29.
 - **`eslint-plugin-react` is installed. `eslint-plugin-react-hooks` is deferred** by the project owner's decision, so ESLint does not check how hooks are used. `react/prop-types` is off. See decision 0002.
+- **Auth details and seed v1: [decision 0004](decisions/0004-auth-and-seed-v1.md).** Cookie `sc_token`, `requireAuth` reloads the user, asset type → department mapping, seed script runs with `node`.
 - **Auth context follows the Playbook (P1-T4).** `AuthContext` and `ProtectedRoute` are not built before then.
 - **Design system: [decision 0003](decisions/0003-design-system.md).** DESIGN.md overrides SDLC §17 "Design rules". Every colour lives in `client/src/theme.js`, and an ESLint rule blocks hex/rgb/hsl strings elsewhere in `client/src`.
 - **`/styleguide` is the only added route.** It is approved, open, inside StaffShell and not in the sidebar.
@@ -44,11 +55,11 @@ None of these change a LOCKED decision.
 - **A local `.env` was created on the dev machine** with generated development-only values. It is git-ignored. Each developer creates their own.
 
 ## Known issues
-- **Deployment items for P5-T3:** Express must serve `client/dist` with SPA fallback; the Render build runs `npm ci && npm run build && npx prisma migrate deploy`; `NODE_ENV=production` must be set. The root `postinstall` runs `prisma generate`, so it must work on the build machine.
-- **Scripts that do not work yet:** `seed` and `smoke` call code that later cards add. `scripts/smoke.js` does not exist yet. `npm start` runs the API only, and does not serve `client/dist` yet.
+- **Deployment items for P5-T3:** set Express `trust proxy` (Render sits behind a proxy; without it the login rate limiter sees one IP for everyone); Express must serve `client/dist` with SPA fallback; the Render build runs `npm ci && npm run build && npx prisma migrate deploy`; `NODE_ENV=production` must be set. The root `postinstall` runs `prisma generate`, so it must work on the build machine.
+- **Scripts that do not work yet:** `smoke` calls code that a later card adds. `scripts/smoke.js` does not exist yet. `npm start` runs the API only, and does not serve `client/dist` yet.
 - **Staff pages are open until P1-T4.** Nothing checks login in the client yet, and these pages hold placeholders only.
 - **Node minimum for client tests is 22.13.** The root `engines` field still says `>=22`. See decision 0002.
-- **`npm run seed` will need the same `.env` fix as `migrate`** when the seed card adds it. See decision 0001.
+- **Drive-letter case on Windows:** when the shell's path is `d:\smart-campus` (lower case), Vitest loads twice and all client tests fail with "failed to find the current suite", and `npm install -w server` crashes inside npm. Run from `D:\smart-campus` (capital D) and both work.
 - **Port conflict:** if `postgresql-x64-18` is started again, `npm run db:up` cannot bind port 5432. Stop that service first.
 - **Init script runs once:** `docker/initdb/01-create-test-db.sql` runs only when the `pgdata` volume is new.
 - **`npm audit` reports 23 warnings (3 low, 17 moderate, 3 high). None were force-fixed.** The count did not change in P0-T3, and none of the warnings name a package P0-T3 added.

@@ -42,7 +42,7 @@ Run these from the repository root.
 | `npm run db:up`   | Start PostgreSQL with Docker Compose                     |
 | `npm run dev`     | Server (nodemon, port 4000) and client (Vite, port 5173) |
 | `npm run migrate` | `prisma migrate dev` on the server schema                |
-| `npm run seed`    | `prisma db seed`                                         |
+| `npm run seed`    | `node server/prisma/seed.js` (needs `SEED_PASSWORD`)     |
 | `npm test`        | Server Jest suite, then client Vitest                    |
 | `npm run lint`    | ESLint both workspaces                                   |
 | `npm run build`   | Build client into `client/dist`                          |
