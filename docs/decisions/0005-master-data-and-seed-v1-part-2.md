@@ -30,7 +30,14 @@ An admin cannot set `isActive: false` on their own account or change their own `
 - **Asset responses:** `installedOn` and `warrantyUntil` as `YYYY-MM-DD`, `replacementCost` as a number (or null), `nextServiceDue` computed from `lastServicedAt + serviceIntervalDays` and never stored.
 - **Create returns 201**; list, get and update return 200.
 - **Inactive rooms and blocks are not blocked** from receiving new assets or rooms. P2 decides what public pages show for inactive rows.
-- **Controllers and routes:** the six resources share one controller factory (`controllers/masterDataController.js`) and one routes file (`routes/masterData.js`), because their actions are identical.
+- **Controllers and routes:** the six resources share one controller factory (`controllers/masterDataController.js`) and one routes file (`routes/masterData.js`), because their actions are identical. The plan listed one controller and one routes file per resource; this replaces them.
+  - **The shared controller holds no business rules.** It reads the validated input, calls the service it was given, and sends `{ data }` (201 on create). The routes file gives each resource its own validators and its own service.
+  - **Resource rules live in that resource's service** (Playbook §1 rule 6):
+    - `usersService.js`: password hashing on create and on a password reset; a technician must have a department (checked on the result after the change); the self-lockout guard.
+    - `assetsService.js`: asset code suggestion (the pure function is `assetCode.js`), random `qrToken`, and the computed `nextServiceDue`.
+    - `roomsService.js`: random `qrToken`.
+    - `assetTypesService.js`, `roomsService.js`, `assetsService.js` and `usersService.js`: checks that ids sent in the body exist.
+  - A resource that later needs different behaviour gets its own controller function, rather than a branch inside the shared one.
 
 ## 5. Seed v1 part 2
 
