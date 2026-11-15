@@ -1,7 +1,7 @@
 # Progress log
 
 ## Current status
-Phase: P1 · **P0 is complete:** P0-T1 to P0-T5 are done and merged to `main` (merge commits; PR #6 merged 2026-11-06). P1-T1 (staff authentication) is merged ([PR #7](https://github.com/JatinKumarrrr/smart-campus/pull/7)). P1-T2 (master data API) is merged ([PR #8](https://github.com/JatinKumarrrr/smart-campus/pull/8)). P1-T3 (QR generation) is merged ([PR #9](https://github.com/JatinKumarrrr/smart-campus/pull/9)). P1-T4 (login and protected routes) is merged ([PR #10](https://github.com/JatinKumarrrr/smart-campus/pull/10)). P1-T5 (admin master-data screens) is merged ([PR #11](https://github.com/JatinKumarrrr/smart-campus/pull/11)). P1-T6 (QR print sheet) is done; its PR is waiting for review and merge. Next: the P1 exit check, then P2-T1 (rule services).
+Phase: P1 · **P0 is complete:** P0-T1 to P0-T5 are done and merged to `main` (merge commits; PR #6 merged 2026-11-06). P1-T1 (staff authentication) is merged ([PR #7](https://github.com/JatinKumarrrr/smart-campus/pull/7)). P1-T2 (master data API) is merged ([PR #8](https://github.com/JatinKumarrrr/smart-campus/pull/8)). P1-T3 (QR generation) is merged ([PR #9](https://github.com/JatinKumarrrr/smart-campus/pull/9)). P1-T4 (login and protected routes) is merged ([PR #10](https://github.com/JatinKumarrrr/smart-campus/pull/10)). P1-T5 (admin master-data screens) is merged ([PR #11](https://github.com/JatinKumarrrr/smart-campus/pull/11)). P1-T6 (QR print sheet) is done; its PR ([#12](https://github.com/JatinKumarrrr/smart-campus/pull/12)) is waiting for review and merge. Next: the P1 exit check, then P2-T1 (rule services).
 
 Repository location: the repo moved to `D:\smart-campus` after a storage issue on the old drive. Git's `safe.directory` was added for the new path and the npm workspace links were rebuilt (`npm install`).
 
@@ -71,7 +71,7 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
   - **Review:** a medium code review found 10 items. Fixed 8: the rooms page now resets when the blocks page changes the shown block; the search box follows outside URL changes; saving a user refreshes the header; reactivate cannot be sent twice; bad `page`/`pageSize` in a link fall back to defaults; and three guards for lists over 100 rows. Regression tests were added. Not changed: one extra small blocks request on Locations (used for lookups), and "decision 0008 missing" (written in this card).
   - **Not done this card:** the deliberate code-break step and **HawkScan** (both skipped by the project owner).
 
-- **P1-T6 · QR print sheet (2026-11-16), done.** The PR is waiting for review, then merge.
+- **P1-T6 · QR print sheet (2026-11-16), done.** [PR #12](https://github.com/JatinKumarrrr/smart-campus/pull/12) is waiting for review, then merge.
   - **Client only:** the server, schema and routes are unchanged, and no package was added.
   - **Page `/admin/qr-sheet/:blockId`** reads `GET /api/blocks/:id/qr-sheet`: block name and counts, then one section per room with the room's QR card first and one card per asset (asset code, asset name). Each card has the QR image, the label and "Scan to report a problem". Back to locations and a Print button (`window.print()`). Skeleton, empty ("No QR codes to print"), "Block not found" (404/400) and error-with-Try-again states.
   - **PUBLIC_APP_URL warning** when the codes point to localhost, 127.x, 0.0.0.0 or ::1 (`lib/urls.js` `isLocalUrl`).
