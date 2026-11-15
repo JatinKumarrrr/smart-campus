@@ -6,6 +6,7 @@ import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
 import HandymanOutlined from '@mui/icons-material/HandymanOutlined';
 import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
 import LoginRounded from '@mui/icons-material/LoginRounded';
+import LogoutRounded from '@mui/icons-material/LogoutRounded';
 import MenuRounded from '@mui/icons-material/MenuRounded';
 import PersonOutlineRounded from '@mui/icons-material/PersonOutlineRounded';
 import SearchRounded from '@mui/icons-material/SearchRounded';
@@ -33,7 +34,10 @@ import {
   useMediaQuery,
 } from '@mui/material';
 import { useState } from 'react';
-import { Link as RouterLink, matchPath, Outlet, useLocation } from 'react-router-dom';
+import { Link as RouterLink, matchPath, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { errorMessage } from '../api/auth.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { ADMIN, homePathFor, TECHNICIAN } from '../lib/roles.js';
 import { readStored, writeStored } from '../lib/storage.js';
 import AppFooter from './AppFooter.jsx';
 import BrandMark from './BrandMark.jsx';
@@ -44,13 +48,15 @@ const COLLAPSED_KEY = 'sc.sidebarCollapsed';
 
 // Sidebar links. Pages that need an id (ticket detail, QR sheet) and /styleguide are
 // reached from other pages, not from here.
+// `roles` hides a link from people who cannot open the page (the server still checks).
+// With nobody signed in (/styleguide), every link shows, as before.
 export const STAFF_NAV = [
-  { to: '/admin', label: 'Dashboard', Icon: DashboardOutlined, end: true },
-  { to: '/admin/tickets', label: 'Tickets', Icon: ConfirmationNumberOutlined },
-  { to: '/tech', label: 'My jobs', Icon: HandymanOutlined },
-  { to: '/assets', label: 'Assets', Icon: Inventory2Outlined },
-  { to: '/admin/locations', label: 'Locations', Icon: ApartmentOutlined },
-  { to: '/admin/settings', label: 'Settings', Icon: SettingsOutlined },
+  { to: '/admin', label: 'Dashboard', Icon: DashboardOutlined, end: true, roles: [ADMIN] },
+  { to: '/admin/tickets', label: 'Tickets', Icon: ConfirmationNumberOutlined, roles: [ADMIN] },
+  { to: '/tech', label: 'My jobs', Icon: HandymanOutlined, roles: [ADMIN, TECHNICIAN] },
+  { to: '/assets', label: 'Assets', Icon: Inventory2Outlined, roles: [ADMIN, TECHNICIAN] },
+  { to: '/admin/locations', label: 'Locations', Icon: ApartmentOutlined, roles: [ADMIN] },
+  { to: '/admin/settings', label: 'Settings', Icon: SettingsOutlined, roles: [ADMIN] },
 ];
 
 function isActive(item, pathname) {
@@ -61,13 +67,21 @@ function isActive(item, pathname) {
 
 function SidebarContent({ collapsed, onNavigate, onToggleCollapsed }) {
   const { pathname } = useLocation();
+  const { user, status } = useAuth();
+  // Everyone sees every link only when nobody is signed in (/styleguide). While the session
+  // is still being checked, or if that failed, no links show, so a technician never sees
+  // admin links flash up.
+  const items =
+    status === 'guest'
+      ? STAFF_NAV
+      : STAFF_NAV.filter((item) => user && item.roles.includes(user.role));
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <Toolbar sx={{ px: 2.5 }}>
-        <BrandMark to="/admin" tag="Staff" compact={collapsed} />
+        <BrandMark to={user ? homePathFor(user) : '/admin'} tag="Staff" compact={collapsed} />
       </Toolbar>
       <List component="nav" aria-label="Staff navigation" sx={{ px: 1.5, py: 1, flex: 1 }}>
-        {STAFF_NAV.map((item) => {
+        {items.map((item) => {
           const active = isActive(item, pathname);
           const { Icon } = item;
           return (
@@ -121,8 +135,42 @@ function SidebarContent({ collapsed, onNavigate, onToggleCollapsed }) {
   );
 }
 
+function initials(name) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+}
+
+const ROLE_LABEL = { ADMIN: 'Admin', TECHNICIAN: 'Technician' };
+
+// Shows who is signed in, with Log out. On /styleguide nobody may be signed in, so it offers
+// the login link instead.
 function UserMenu() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [anchor, setAnchor] = useState(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    setLogoutError('');
+    try {
+      await logout();
+    } catch (error) {
+      // The session is still active on the server, so stay signed in and say so.
+      setLogoutError(`${errorMessage(error)} You are still signed in.`);
+      setLoggingOut(false);
+      return;
+    }
+    setAnchor(null);
+    setLoggingOut(false);
+    navigate('/login', { replace: true });
+  };
+
   return (
     <>
       <Tooltip title="Account">
@@ -136,11 +184,13 @@ function UserMenu() {
             sx={(theme) => ({
               width: 32,
               height: 32,
+              fontSize: '0.8125rem',
+              fontWeight: 700,
               bgcolor: theme.palette.tone.primary.bg,
               color: theme.palette.tone.primary.fg,
             })}
           >
-            <PersonOutlineRounded fontSize="small" />
+            {user ? initials(user.name) : <PersonOutlineRounded fontSize="small" />}
           </Avatar>
         </IconButton>
       </Tooltip>
@@ -151,19 +201,51 @@ function UserMenu() {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
-        <Box sx={{ px: 2, py: 1 }}>
-          <Typography variant="subtitle2">Not signed in</Typography>
-          <Typography variant="caption" color="text.secondary">
-            Staff login arrives in card P1-T4.
-          </Typography>
+        <Box sx={{ px: 2, py: 1, maxWidth: 280 }}>
+          {user ? (
+            <>
+              <Typography variant="subtitle2" noWrap>
+                {user.name}
+              </Typography>
+              <Typography variant="caption" color="text.secondary" component="div" noWrap>
+                {user.email}
+              </Typography>
+              <Typography variant="caption" color="text.secondary" component="div">
+                {ROLE_LABEL[user.role] ?? user.role}
+                {user.department ? ` · ${user.department.name}` : ''}
+              </Typography>
+            </>
+          ) : (
+            <Typography variant="subtitle2">Not signed in</Typography>
+          )}
         </Box>
         <Divider />
-        <MenuItem component={RouterLink} to="/login" onClick={() => setAnchor(null)}>
-          <ListItemIcon>
-            <LoginRounded fontSize="small" />
-          </ListItemIcon>
-          Go to staff login
-        </MenuItem>
+        {user ? (
+          <MenuItem onClick={handleLogout} disabled={loggingOut}>
+            <ListItemIcon>
+              <LogoutRounded fontSize="small" />
+            </ListItemIcon>
+            {loggingOut ? 'Logging out…' : 'Log out'}
+          </MenuItem>
+        ) : (
+          <MenuItem component={RouterLink} to="/login" onClick={() => setAnchor(null)}>
+            <ListItemIcon>
+              <LoginRounded fontSize="small" />
+            </ListItemIcon>
+            Staff login
+          </MenuItem>
+        )}
+        {logoutError && (
+          <Typography
+            role="alert"
+            variant="caption"
+            color="error"
+            component="div"
+            sx={{ px: 2, pb: 1, maxWidth: 280 }}
+          >
+            {logoutError}
+          </Typography>
+        )}
       </Menu>
     </>
   );
