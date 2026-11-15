@@ -25,6 +25,10 @@ const STATUS = {
 
 const INK = { light: '#FFFFFF', dark: '#0B0F1A' };
 
+// Printed pages (the QR sheet, P1-T6) are always black on white, whatever the screen mode, so
+// they save ink and phones can scan the codes. `muted` is small print, `border` card edges.
+export const PRINT = { paper: '#FFFFFF', ink: '#000000', muted: '#3F4558', border: '#9AA0B4' };
+
 // Midnight: near-black navy surfaces with one vivid violet accent (chosen on 2026-11-06,
 // decision 0003). `light` and `dark` hold the tokens for each mode.
 export const tokens = {
@@ -181,6 +185,7 @@ export function createAppTheme({ mode = 'light' } = {}) {
         `radial-gradient(60% 50% at 50% 110%, ${alpha(s.info.main, 0.08)} 0%, transparent 70%)`,
       ].join(', '),
       sidebar: { expanded: 248, collapsed: 76 },
+      print: PRINT,
     },
     components: {
       MuiCssBaseline: {

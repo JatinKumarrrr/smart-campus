@@ -67,7 +67,6 @@ const expectedRoutes = [
     url: '/admin/qr-sheet/32',
     heading: 'Print QR sheet',
     layout: STAFF,
-    param: 'blockId: 32',
   },
   { path: '/styleguide', url: '/styleguide', heading: 'Styleguide', layout: STAFF },
 ];
@@ -88,7 +87,12 @@ describe('routes', () => {
         listPage([]),
       ]),
     );
-    mockApi({ user: layout === STAFF ? ADMIN_USER : null, routes: lists });
+    // The QR sheet (P1-T6) loads one block's codes; a block with no rooms is enough here.
+    const qrSheet = { data: { block: { id: 32, code: '32', name: 'Block 32' }, rooms: [] } };
+    mockApi({
+      user: layout === STAFF ? ADMIN_USER : null,
+      routes: { ...lists, '/blocks/32/qr-sheet': qrSheet },
+    });
     renderAt(url);
 
     // Staff pages appear once the session check ("who am I?") has finished.
