@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import apiClient from './api/client.js';
 import { publicRoutes, staffRoutes } from './routes.jsx';
-import { ADMIN_USER, mockApi, renderAt } from './test/renderApp.jsx';
+import { ADMIN_USER, listPage, mockApi, renderAt } from './test/renderApp.jsx';
 
 const PUBLIC = 'public-shell';
 const STAFF = 'staff-shell';
@@ -58,15 +58,10 @@ const expectedRoutes = [
     param: 'id: 42',
   },
   { path: '/tech', url: '/tech', heading: 'My jobs', layout: STAFF },
-  { path: '/assets', url: '/assets', heading: 'Assets list', layout: STAFF },
+  { path: '/assets', url: '/assets', heading: 'Assets', layout: STAFF },
   { path: '/assets/:id', url: '/assets/9', heading: 'Asset detail', layout: STAFF, param: 'id: 9' },
   { path: '/admin/locations', url: '/admin/locations', heading: 'Blocks and rooms', layout: STAFF },
-  {
-    path: '/admin/settings',
-    url: '/admin/settings',
-    heading: 'Departments, asset types, users',
-    layout: STAFF,
-  },
+  { path: '/admin/settings', url: '/admin/settings', heading: 'Settings', layout: STAFF },
   {
     path: '/admin/qr-sheet/:blockId',
     url: '/admin/qr-sheet/32',
@@ -86,7 +81,14 @@ describe('routes', () => {
 
   it.each(expectedRoutes)('$url renders "$heading"', async ({ url, heading, layout, param }) => {
     // Staff pages need a signed-in admin. /login is a guest page (a signed-in user is sent away).
-    mockApi({ user: layout === STAFF ? ADMIN_USER : null });
+    // Master-data screens (P1-T5) load lists; an empty page of each is enough here.
+    const lists = Object.fromEntries(
+      ['/blocks', '/rooms', '/assets', '/asset-types', '/departments', '/users'].map((list) => [
+        list,
+        listPage([]),
+      ]),
+    );
+    mockApi({ user: layout === STAFF ? ADMIN_USER : null, routes: lists });
     renderAt(url);
 
     // Staff pages appear once the session check ("who am I?") has finished.

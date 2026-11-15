@@ -6,14 +6,21 @@ import { createStaff } from '../helpers/auth.js';
 import { createAsset } from '../helpers/factories.js';
 import { resetDb } from '../helpers/resetDb.js';
 
-// SDLC §7 and §15: every master-data route is Admin only. Login is checked first, so a
-// valid body is not needed to get 401 or 403.
+// SDLC §7 and §15: every master-data route is Admin only, except that technicians may read
+// the asset list and one asset (decision 0008). Login is checked first, so a valid body is
+// not needed to get 401 or 403.
 const RESOURCES = ['departments', 'asset-types', 'blocks', 'rooms', 'assets', 'users'];
 const CALLS = RESOURCES.flatMap((resource) => [
   ['GET', `/api/${resource}`],
   ['POST', `/api/${resource}`],
   ['PATCH', `/api/${resource}/1`],
 ]);
+
+// Calls a technician may make: the asset list (decision 0008).
+const TECHNICIAN_ALLOWED = ['GET /api/assets'];
+const TECHNICIAN_FORBIDDEN = CALLS.filter(
+  ([method, path]) => !TECHNICIAN_ALLOWED.includes(`${method} ${path}`),
+);
 
 let staff;
 
@@ -37,7 +44,7 @@ describe('master data access', () => {
     expect(res.body.error.code).toBe('UNAUTHENTICATED');
   });
 
-  test.each(CALLS)('%s %s as a technician → 403', async (method, path) => {
+  test.each(TECHNICIAN_FORBIDDEN)('%s %s as a technician → 403', async (method, path) => {
     const res = await send(method, path, staff.technicianCookie);
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('FORBIDDEN');
@@ -52,6 +59,35 @@ describe('master data access', () => {
     await prisma.user.update({ where: { id: staff.admin.id }, data: { isActive: false } });
     const res = await send('GET', '/api/blocks', staff.adminCookie);
     expect(res.status).toBe(401);
+  });
+
+  describe('GET /api/assets (list, also open to technicians, decision 0008)', () => {
+    test('without login → 401', async () => {
+      const res = await request(app).get('/api/assets');
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('UNAUTHENTICATED');
+    });
+
+    test('technician → 200 with the list, filters and paging', async () => {
+      const asset = await createAsset();
+      const res = await request(app)
+        .get('/api/assets?status=OPERATIONAL&q=ac-32&page=1&pageSize=10')
+        .set('Cookie', staff.technicianCookie);
+      expect(res.status).toBe(200);
+      expect(res.body.data.map((row) => row.id)).toEqual([asset.id]);
+      expect(res.body.meta).toEqual({ page: 1, pageSize: 10, total: 1 });
+    });
+
+    test('technician still cannot create an asset → 403', async () => {
+      const asset = await createAsset();
+      const res = await request(app)
+        .post('/api/assets')
+        .set('Cookie', staff.technicianCookie)
+        .send({ name: 'New fan', assetTypeId: asset.assetTypeId, roomId: asset.roomId });
+      expect(res.status).toBe(403);
+      expect(res.body.error.code).toBe('FORBIDDEN');
+      expect(await prisma.asset.count()).toBe(1);
+    });
   });
 
   describe('GET /api/assets/:id (also open to technicians)', () => {

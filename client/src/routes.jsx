@@ -3,6 +3,9 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import PublicShell from './components/PublicShell.jsx';
 import StaffShell from './components/StaffShell.jsx';
 import { ADMIN, TECHNICIAN } from './lib/roles.js';
+import LocationsPage from './pages/admin/LocationsPage.jsx';
+import SettingsPage from './pages/admin/settings/SettingsPage.jsx';
+import AssetsPage from './pages/assets/AssetsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
@@ -32,10 +35,20 @@ export const staffRoutes = [
   { path: '/admin/tickets', title: 'Ticket queue', roles: ADMIN_ONLY },
   { path: '/tickets/:id', title: 'Ticket detail', roles: ANY_STAFF },
   { path: '/tech', title: 'My jobs', roles: ANY_STAFF },
-  { path: '/assets', title: 'Assets list', roles: ANY_STAFF },
+  { path: '/assets', title: 'Assets', roles: ANY_STAFF, element: <AssetsPage /> },
   { path: '/assets/:id', title: 'Asset detail', roles: ANY_STAFF },
-  { path: '/admin/locations', title: 'Blocks and rooms', roles: ADMIN_ONLY },
-  { path: '/admin/settings', title: 'Departments, asset types, users', roles: ADMIN_ONLY },
+  {
+    path: '/admin/locations',
+    title: 'Blocks and rooms',
+    roles: ADMIN_ONLY,
+    element: <LocationsPage />,
+  },
+  {
+    path: '/admin/settings',
+    title: 'Settings',
+    roles: ADMIN_ONLY,
+    element: <SettingsPage />,
+  },
   { path: '/admin/qr-sheet/:blockId', title: 'Print QR sheet', roles: ADMIN_ONLY },
   // Design system preview. Open, and deliberately not in the sidebar (decision 0003).
   { path: '/styleguide', title: 'Styleguide', element: <StyleguidePage /> },

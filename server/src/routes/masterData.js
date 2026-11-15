@@ -20,13 +20,20 @@ import * as users from '../validators/users.js';
 
 // SDLC §15 "Admin master data": Admin only; list, create, update (deactivate is an update).
 // Login is checked before the role, and both before any input is read.
+// Exception: the asset list is also open to technicians, read-only (decision 0008).
 const adminOnly = [asyncHandler(requireAuth), requireRole('ADMIN')];
 const staff = [asyncHandler(requireAuth), requireRole('ADMIN', 'TECHNICIAN')];
 
-function masterDataRouter({ service, listQuery, createSchema, updateSchema }) {
+function masterDataRouter({
+  service,
+  listQuery,
+  createSchema,
+  updateSchema,
+  listAccess = adminOnly,
+}) {
   const controller = masterDataController(service);
   const router = Router();
-  router.get('/', adminOnly, validate(listQuery, 'query'), asyncHandler(controller.list));
+  router.get('/', listAccess, validate(listQuery, 'query'), asyncHandler(controller.list));
   router.post('/', adminOnly, validate(createSchema), asyncHandler(controller.create));
   router.patch(
     '/:id',
@@ -80,9 +87,11 @@ router.use(
   }).router,
 );
 
-// GET /api/assets/:id is also open to technicians (SDLC §15, read-only per §7).
+// GET /api/assets/:id (SDLC §15) and GET /api/assets (decision 0008, SDLC §17 #11 "Tech
+// read-only") are also open to technicians. Creating and changing assets stays Admin only.
 const assetsRoutes = masterDataRouter({
   service: assetsService,
+  listAccess: staff,
   listQuery: assets.listAssetsQuery,
   createSchema: assets.createAssetSchema,
   updateSchema: assets.updateAssetSchema,
