@@ -1,9 +1,42 @@
+import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
 import { AppError } from '../lib/errors.js';
+
+// Field names of a violated unique constraint. Prisma gives an array of fields, or sometimes
+// the constraint name as a string.
+function uniqueFields(err) {
+  const target = err.meta?.target;
+  if (Array.isArray(target)) return target;
+  return typeof target === 'string' ? [target] : [];
+}
 
 function toErrorBody(err, exposeStack) {
   if (err instanceof AppError) {
     return { status: err.status, code: err.code, message: err.message, details: err.details };
+  }
+
+  // P2002: a unique value is already taken (asset code, email, block code...). Covers races
+  // too, so services do not check uniqueness themselves.
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    const fields = uniqueFields(err);
+    return {
+      status: 409,
+      code: 'CONFLICT',
+      message: fields.length
+        ? `A record with this ${fields.join(' and ')} already exists.`
+        : 'A record with these values already exists.',
+      details: fields.map((field) => ({ field, message: 'Already in use.' })),
+    };
+  }
+
+  // P2025: the row to update disappeared between the check and the write.
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+    return {
+      status: 404,
+      code: 'NOT_FOUND',
+      message: 'The requested resource was not found.',
+      details: [],
+    };
   }
 
   if (err instanceof ZodError) {
