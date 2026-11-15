@@ -1,6 +1,6 @@
 import { getContrastRatio } from '@mui/material/styles';
 import { describe, expect, it } from 'vitest';
-import { createAppTheme, mix, MODES } from './theme.js';
+import { createAppTheme, mix, MODES, PRINT } from './theme.js';
 
 const AA_TEXT = 4.5;
 
@@ -30,6 +30,15 @@ describe('theme', () => {
 
   it('uses Plus Jakarta Sans', () => {
     expect(createAppTheme().typography.fontFamily).toMatch(/^"Plus Jakarta Sans"/);
+  });
+
+  it('prints black on white in both modes, with readable small print (P1-T6)', () => {
+    for (const mode of MODES) {
+      expect(createAppTheme({ mode }).app.print).toEqual(PRINT);
+    }
+    expect(PRINT.paper).toBe('#FFFFFF');
+    expect(PRINT.ink).toBe('#000000');
+    expect(getContrastRatio(PRINT.muted, PRINT.paper)).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
   it('mixes colours as solid hex', () => {

@@ -35,6 +35,12 @@ export async function fetchRoomQr(id) {
   return response.data.data;
 }
 
+// { block, rooms: [{ ..., url, pngDataUrl, assets: [...] }] } for the print sheet (decision 0006).
+export async function fetchBlockQrSheet(id) {
+  const response = await apiClient.get(`/blocks/${id}/qr-sheet`);
+  return response.data.data;
+}
+
 export const CONFLICT_TEXT = 'Already exists.';
 
 // Turns an API error into messages for a form:

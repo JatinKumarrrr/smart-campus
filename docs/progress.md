@@ -1,7 +1,7 @@
 # Progress log
 
 ## Current status
-Phase: P1 · **P0 is complete:** P0-T1 to P0-T5 are done and merged to `main` (merge commits; PR #6 merged 2026-11-06). P1-T1 (staff authentication) is merged ([PR #7](https://github.com/JatinKumarrrr/smart-campus/pull/7)). P1-T2 (master data API) is merged ([PR #8](https://github.com/JatinKumarrrr/smart-campus/pull/8)). P1-T3 (QR generation) is merged ([PR #9](https://github.com/JatinKumarrrr/smart-campus/pull/9)). P1-T4 (login and protected routes) is merged ([PR #10](https://github.com/JatinKumarrrr/smart-campus/pull/10)). P1-T5 (admin master-data screens) is done; its PR is waiting for review and merge. Next card: P1-T6 (QR print sheet).
+Phase: P1 · **P0 is complete:** P0-T1 to P0-T5 are done and merged to `main` (merge commits; PR #6 merged 2026-11-06). P1-T1 (staff authentication) is merged ([PR #7](https://github.com/JatinKumarrrr/smart-campus/pull/7)). P1-T2 (master data API) is merged ([PR #8](https://github.com/JatinKumarrrr/smart-campus/pull/8)). P1-T3 (QR generation) is merged ([PR #9](https://github.com/JatinKumarrrr/smart-campus/pull/9)). P1-T4 (login and protected routes) is merged ([PR #10](https://github.com/JatinKumarrrr/smart-campus/pull/10)). P1-T5 (admin master-data screens) is merged ([PR #11](https://github.com/JatinKumarrrr/smart-campus/pull/11)). P1-T6 (QR print sheet) is done; its PR ([#12](https://github.com/JatinKumarrrr/smart-campus/pull/12)) is waiting for review and merge. Next: the P1 exit check, then P2-T1 (rule services).
 
 Repository location: the repo moved to `D:\smart-campus` after a storage issue on the old drive. Git's `safe.directory` was added for the new path and the npm workspace links were rebuilt (`npm install`).
 
@@ -55,7 +55,7 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
     - **Deliberate break:** letting every role through `ProtectedRoute` made 5 tests fail (a technician on `/admin`, `/admin/tickets`, `/admin/locations`, `/admin/settings`, `/admin/qr-sheet/32`). The file was restored afterwards.
     - **Real app** (seeded database, API on 4000, Vite on 5173, headless Edge through the DevTools protocol): wrong password shows "Invalid email or password."; the technician logs in to `/tech`, refreshing keeps `/tech`, `/admin` redirects to `/tech`; Log out lands on `/login`; a guest opening `/tech` goes to `/login`; the admin returns to the page they came from and `/login` redirects an admin to `/admin`. No sideways scrolling on `/login` at 360 px and 1440 px, in light and dark.
   - **Not done this card:** **HawkScan was not run** (skipped by the project owner).
-- **P1-T5 · Admin master-data screens (2026-11-16), done.** [PR #11](https://github.com/JatinKumarrrr/smart-campus/pull/11) is waiting for review, then merge.
+- **P1-T5 · Admin master-data screens (2026-11-16), done.** [PR #11](https://github.com/JatinKumarrrr/smart-campus/pull/11) was reviewed and merged.
   - **Screens:** `/admin/locations` (blocks on the left, the chosen block's rooms on the right, room QR dialog, link to each block's QR sheet), `/assets` (filters, create/edit dialog, retire), `/admin/settings` (tabs: departments, asset types, users).
   - **Every list** has a skeleton, an empty state, an error state with Try again, and pagination. Filters, page and tab are kept in the URL.
   - **Every create/edit** shows the API's 400 messages under the right fields, and "Already exists." on the right field for a 409. Edits send only the changed fields.
@@ -71,6 +71,17 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
   - **Review:** a medium code review found 10 items. Fixed 8: the rooms page now resets when the blocks page changes the shown block; the search box follows outside URL changes; saving a user refreshes the header; reactivate cannot be sent twice; bad `page`/`pageSize` in a link fall back to defaults; and three guards for lists over 100 rows. Regression tests were added. Not changed: one extra small blocks request on Locations (used for lookups), and "decision 0008 missing" (written in this card).
   - **Not done this card:** the deliberate code-break step and **HawkScan** (both skipped by the project owner).
 
+- **P1-T6 · QR print sheet (2026-11-16), done.** [PR #12](https://github.com/JatinKumarrrr/smart-campus/pull/12) is waiting for review, then merge.
+  - **Client only:** the server, schema and routes are unchanged, and no package was added.
+  - **Page `/admin/qr-sheet/:blockId`** reads `GET /api/blocks/:id/qr-sheet`: block name and counts, then one section per room with the room's QR card first and one card per asset (asset code, asset name). Each card has the QR image, the label and "Scan to report a problem". Back to locations and a Print button (`window.print()`). Skeleton, empty ("No QR codes to print"), "Block not found" (404/400) and error-with-Try-again states.
+  - **PUBLIC_APP_URL warning** when the codes point to localhost, 127.x, 0.0.0.0 or ::1 (`lib/urls.js` `isLocalUrl`).
+  - **Print:** StaffShell hides its sidebar, top bar and footer in print (every staff page). The sheet sets A4 with 10 mm margins, prints 4 codes per row (36 mm each), never splits a card across pages, and uses the new `theme.app.print` tokens (black on white in both modes). See [decision 0009](decisions/0009-qr-print-sheet.md).
+  - **Verified:**
+    - Root `npm test` passes: server 175 tests in 18 suites, client 236 tests in 9 files (26 in the new `qrSheet.test.jsx`, plus a print-token contrast test in `theme.test.js`). `npm run lint`, `prettier --check .` and `npm run build` are clean.
+    - The generated CSS was checked in jsdom: `@page{size:A4;margin:10mm;}`, the shell parts and buttons are `display: none` in print, and the grid prints 4 columns.
+  - **Not done this card (skipped by the project owner):** headless browser runs, code review, the deliberate code-break step and **HawkScan**.
+  - **Manual checks for the project owner:** the print preview (Ctrl+P) looks clean, and a printed code scanned by a phone on the same network opens the right page (`PUBLIC_APP_URL` must be the laptop's LAN IP, SDLC §19).
+
 ## Decisions and assumptions
 None of these change a LOCKED decision.
 - **ESLint 9, not 10.** `eslint-plugin-react` does not support ESLint 10 yet. Revisit when it does.
@@ -81,6 +92,7 @@ None of these change a LOCKED decision.
 - **QR endpoints: [decision 0006](decisions/0006-qr-generation.md).** Admin only, block sheet leaves out inactive rooms and retired assets, no `qrToken` in the sheet.
 - **Client auth: [decision 0007](decisions/0007-client-auth.md).** Session from `/auth/me` in the Query cache, role list per route, 401 interceptor clears the user, admin may open `/tech`, sidebar hides links by role.
 - **Admin master-data screens: [decision 0008](decisions/0008-admin-master-data-screens.md).** Technicians may read the asset list (search and status filters only), API field errors shown on fields (409 → "Already exists."), PATCH sends only changed fields, filters in the URL, dropdowns load up to 100 rows.
+- **QR print sheet: [decision 0009](decisions/0009-qr-print-sheet.md).** StaffShell hides its sidebar, top bar and footer when any staff page is printed; print colours come from `theme.app.print`; the localhost warning also covers 127.x, 0.0.0.0 and ::1.
 - **Design system: [decision 0003](decisions/0003-design-system.md).** DESIGN.md overrides SDLC §17 "Design rules". Every colour lives in `client/src/theme.js`, and an ESLint rule blocks hex/rgb/hsl strings elsewhere in `client/src`.
 - **`/styleguide` is the only added route.** It is approved, open, inside StaffShell and not in the sidebar.
 - **Shells are told apart in tests by `data-testid`** (`public-shell`, `staff-shell`), not by header text.
@@ -107,7 +119,7 @@ None of these change a LOCKED decision.
 - **`npm audit` reports 23 warnings (3 low, 17 moderate, 3 high). None were force-fixed.** The count did not change in P0-T3, and none of the warnings name a package P0-T3 added.
   - The 3 high all trace to `deepmerge-ts`, inside the `prisma` CLI. The only fix offered is Prisma 7, a breaking change. See decision 0001.
   - The low and moderate warnings are in `jest` and `nodemon` packages, which are development only. The suggested fixes are breaking (for example `jest@25`, far older than the installed version).
-- **Client bundle is about 898 kB (283 kB gzipped) after P1-T5** (was 810 kB). Vite warns above 500 kB. Code-splitting is left for P5 (decision 0003).
+- **Client bundle is about 906 kB (285 kB gzipped) after P1-T6** (898 kB after P1-T5). Vite warns above 500 kB. Code-splitting is left for P5 (decision 0003).
 - **Staff top-bar search is a placeholder** until its card.
 - **QR tests time out when the laptop runs on battery.** On 2026-11-16, on battery (66%), the CPU was heavily throttled (a simple loop took about 14 times longer than normal). 1–3 tests in `tests/api/qr.test.js` and `tests/unit/qr.test.js` then exceeded Jest's 5 s timeout. All 175 server tests pass with `--testTimeout=30000`. Run the suite on mains power; if it keeps happening, consider a longer timeout for the QR tests.
 - **SDLC §7 permission matrix** should be updated to "View asset list and detail: Technician read-only" (decision 0008). The project owner will edit the report.

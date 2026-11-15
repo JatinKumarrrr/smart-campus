@@ -4,6 +4,7 @@ import PublicShell from './components/PublicShell.jsx';
 import StaffShell from './components/StaffShell.jsx';
 import { ADMIN, TECHNICIAN } from './lib/roles.js';
 import LocationsPage from './pages/admin/LocationsPage.jsx';
+import QrSheetPage from './pages/admin/QrSheetPage.jsx';
 import SettingsPage from './pages/admin/settings/SettingsPage.jsx';
 import AssetsPage from './pages/assets/AssetsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
@@ -49,7 +50,12 @@ export const staffRoutes = [
     roles: ADMIN_ONLY,
     element: <SettingsPage />,
   },
-  { path: '/admin/qr-sheet/:blockId', title: 'Print QR sheet', roles: ADMIN_ONLY },
+  {
+    path: '/admin/qr-sheet/:blockId',
+    title: 'Print QR sheet',
+    roles: ADMIN_ONLY,
+    element: <QrSheetPage />,
+  },
   // Design system preview. Open, and deliberately not in the sidebar (decision 0003).
   { path: '/styleguide', title: 'Styleguide', element: <StyleguidePage /> },
 ];

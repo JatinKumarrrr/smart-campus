@@ -253,6 +253,8 @@ function UserMenu() {
 
 // Layout for staff pages: collapsible sidebar (a drawer on phones), glass top bar with page
 // title, search, theme toggle and user menu. `routes` gives the page titles for the top bar.
+// When a page is printed, only the page itself is printed: the sidebar, top bar and footer are
+// hidden and the page loses its padding (decision 0009, used by the QR sheet).
 export default function StaffShell({ routes = [] }) {
   const desktop = useMediaQuery((theme) => theme.breakpoints.up('md'), { noSsr: true });
   const [collapsed, setCollapsed] = useState(() => readStored(COLLAPSED_KEY, 'false') === 'true');
@@ -272,7 +274,12 @@ export default function StaffShell({ routes = [] }) {
   return (
     <Box
       data-testid="staff-shell"
-      sx={{ display: 'flex', minHeight: '100dvh', bgcolor: 'background.default' }}
+      sx={(theme) => ({
+        display: 'flex',
+        minHeight: '100dvh',
+        bgcolor: 'background.default',
+        '@media print': { display: 'block', minHeight: 0, bgcolor: theme.app.print.paper },
+      })}
     >
       {desktop ? (
         <Drawer
@@ -282,6 +289,7 @@ export default function StaffShell({ routes = [] }) {
             return {
               width,
               flexShrink: 0,
+              displayPrint: 'none',
               transition: 'width 200ms ease',
               '& .MuiDrawer-paper': {
                 width,
@@ -314,6 +322,7 @@ export default function StaffShell({ routes = [] }) {
             WebkitBackdropFilter: 'saturate(180%) blur(12px)',
             borderBottom: `1px solid ${theme.app.glass.border}`,
             color: 'text.primary',
+            displayPrint: 'none',
           })}
         >
           <Toolbar sx={{ gap: 1, px: { xs: 1.5, sm: 3 } }}>
@@ -356,13 +365,22 @@ export default function StaffShell({ routes = [] }) {
           </Toolbar>
         </AppBar>
         <Box component="main" sx={{ flex: 1, minWidth: 0 }}>
-          <Container maxWidth="xl" sx={{ py: { xs: 3, md: 4 }, px: { xs: 2, sm: 3 } }}>
+          <Container
+            maxWidth="xl"
+            sx={{
+              py: { xs: 3, md: 4 },
+              px: { xs: 2, sm: 3 },
+              '@media print': { p: 0, maxWidth: 'none' },
+            }}
+          >
             <PageTransition>
               <Outlet />
             </PageTransition>
           </Container>
         </Box>
-        <AppFooter maxWidth="xl" />
+        <Box sx={{ mt: 'auto', displayPrint: 'none' }}>
+          <AppFooter maxWidth="xl" />
+        </Box>
       </Box>
     </Box>
   );
