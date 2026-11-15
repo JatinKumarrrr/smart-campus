@@ -55,7 +55,7 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
     - **Deliberate break:** letting every role through `ProtectedRoute` made 5 tests fail (a technician on `/admin`, `/admin/tickets`, `/admin/locations`, `/admin/settings`, `/admin/qr-sheet/32`). The file was restored afterwards.
     - **Real app** (seeded database, API on 4000, Vite on 5173, headless Edge through the DevTools protocol): wrong password shows "Invalid email or password."; the technician logs in to `/tech`, refreshing keeps `/tech`, `/admin` redirects to `/tech`; Log out lands on `/login`; a guest opening `/tech` goes to `/login`; the admin returns to the page they came from and `/login` redirects an admin to `/admin`. No sideways scrolling on `/login` at 360 px and 1440 px, in light and dark.
   - **Not done this card:** **HawkScan was not run** (skipped by the project owner).
-- **P1-T5 · Admin master-data screens (2026-11-16), done.** PR waiting for review, then merge.
+- **P1-T5 · Admin master-data screens (2026-11-16), done.** [PR #11](https://github.com/JatinKumarrrr/smart-campus/pull/11) is waiting for review, then merge.
   - **Screens:** `/admin/locations` (blocks on the left, the chosen block's rooms on the right, room QR dialog, link to each block's QR sheet), `/assets` (filters, create/edit dialog, retire), `/admin/settings` (tabs: departments, asset types, users).
   - **Every list** has a skeleton, an empty state, an error state with Try again, and pagination. Filters, page and tab are kept in the URL.
   - **Every create/edit** shows the API's 400 messages under the right fields, and "Already exists." on the right field for a 409. Edits send only the changed fields.
