@@ -1,6 +1,7 @@
 import { passwords } from '../../src/lib/passwords.js';
 import { prisma } from '../../src/lib/prisma.js';
 import { newQrToken } from '../../src/lib/qrToken.js';
+import { TRACKING_CODE_ALPHABET, TRACKING_CODE_LENGTH } from '../../src/lib/trackingCode.js';
 
 export const TEST_PASSWORD = 'Correct-Horse-Battery-1';
 
@@ -94,12 +95,24 @@ export async function createTicket(overrides = {}) {
 
 let reportCounter = 0;
 
+// A valid, unique tracking code: the counter written in the real alphabet (no 0/O, 1/I/L),
+// so the code passes the same format check as a real one.
+function testTrackingCode(n) {
+  let rest = n;
+  let part = '';
+  for (let i = 0; i < TRACKING_CODE_LENGTH; i += 1) {
+    part = TRACKING_CODE_ALPHABET[rest % TRACKING_CODE_ALPHABET.length] + part;
+    rest = Math.floor(rest / TRACKING_CODE_ALPHABET.length);
+  }
+  return `TRK-${part}`;
+}
+
 // A report on a ticket, with reporter data so tests can prove it is never returned.
 export async function createReport(ticket, overrides = {}) {
   reportCounter += 1;
   return prisma.report.create({
     data: {
-      trackingCode: `TRK-T${String(reportCounter).padStart(5, '0')}`,
+      trackingCode: testTrackingCode(reportCounter),
       ticketId: ticket.id,
       assetId: ticket.assetId,
       issueType: ticket.issueType,

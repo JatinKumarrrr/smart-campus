@@ -1,6 +1,7 @@
 import { IssueType } from '@prisma/client';
 import { z } from 'zod';
 import { QR_TOKEN_PATTERN } from '../lib/qrToken.js';
+import { TRACKING_CODE_PATTERN } from '../lib/trackingCode.js';
 import { TEXT_LIMITS } from '../config/rules.js';
 import { idSchema } from './common.js';
 
@@ -45,4 +46,26 @@ export const reportBodySchema = z.strictObject({
   ),
   linkToTicketId: bodyIdSchema.optional(),
   website: z.string().max(0, 'Leave this field empty.').optional(),
+});
+
+// Tracking codes are typed from a phone or a screenshot, so case and spaces are forgiven.
+export const trackingCodeParamsSchema = z.object({
+  trackingCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .pipe(z.string().regex(TRACKING_CODE_PATTERN, 'Not a valid tracking code.')),
+});
+
+// POST /api/public/track/:trackingCode/feedback (SDLC §15). Strict: unknown keys are a 400.
+export const feedbackBodySchema = z.strictObject({
+  outcome: z.enum(['FIXED', 'STILL_BROKEN']),
+  comment: z.preprocess(
+    blankToUndefined,
+    z
+      .string()
+      .trim()
+      .max(TEXT_LIMITS.descriptionMax, `Use at most ${TEXT_LIMITS.descriptionMax} characters.`)
+      .optional(),
+  ),
 });
