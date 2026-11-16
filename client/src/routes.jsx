@@ -11,18 +11,23 @@ import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
+import FindPage from './pages/public/FindPage.jsx';
+import ReportPage from './pages/public/ReportPage.jsx';
+import RoomPage from './pages/public/RoomPage.jsx';
+import SubmittedPage from './pages/public/SubmittedPage.jsx';
+import TrackPage from './pages/public/TrackPage.jsx';
 import StyleguidePage from './pages/StyleguidePage.jsx';
 
 // Screens from SDLC report section 17, plus the home page and /styleguide (P0-T5).
 export const publicRoutes = [
   { path: '/', element: <HomePage /> },
-  { path: '/r/:roomToken', title: 'Room page' },
-  { path: '/a/:assetToken', title: 'Report form' },
-  { path: '/report/:assetId', title: 'Report form' },
-  { path: '/find', title: 'Find asset' },
-  { path: '/submitted/:code', title: 'Confirmation' },
-  { path: '/track', title: 'Tracking' },
-  { path: '/track/:code', title: 'Tracking' },
+  { path: '/r/:roomToken', title: 'Room page', element: <RoomPage /> },
+  { path: '/a/:assetToken', title: 'Report form', element: <ReportPage /> },
+  { path: '/report/:assetId', title: 'Report form', element: <ReportPage /> },
+  { path: '/find', title: 'Find asset', element: <FindPage /> },
+  { path: '/submitted/:code', title: 'Confirmation', element: <SubmittedPage /> },
+  { path: '/track', title: 'Tracking', element: <TrackPage /> },
+  { path: '/track/:code', title: 'Tracking', element: <TrackPage /> },
   { path: '/login', title: 'Staff login', element: <LoginPage /> },
 ];
 

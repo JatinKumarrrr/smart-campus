@@ -53,6 +53,8 @@ export async function getRoomByToken(qrToken) {
           assetCode: true,
           name: true,
           status: true,
+          // Lets the room page link to /a/:assetToken (decision 0011 addendum, decision 0015).
+          qrToken: true,
           assetType: { select: ASSET_TYPE_SELECT },
           _count: { select: { tickets: { where: { status: { in: OPEN_STATUSES } } } } },
         },

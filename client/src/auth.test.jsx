@@ -227,7 +227,7 @@ describe('protected routes', () => {
     mockApi();
     renderAt('/find');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Find asset' }),
+      await screen.findByRole('heading', { level: 1, name: 'Find an asset' }),
     ).toBeInTheDocument();
   });
 
@@ -395,7 +395,7 @@ describe('401 interceptor', () => {
     });
     renderAt('/find');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Find asset' }),
+      await screen.findByRole('heading', { level: 1, name: 'Find an asset' }),
     ).toBeInTheDocument();
     await expect(apiClient.get('/something')).rejects.toBeTruthy();
     expect(here()).toBe('/find');

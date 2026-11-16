@@ -13,39 +13,35 @@ const expectedRoutes = [
   {
     path: '/r/:roomToken',
     url: '/r/abc123',
-    heading: 'Room page',
+    heading: 'Room 204 · Staff room',
     layout: PUBLIC,
-    param: 'roomToken: abc123',
   },
   {
     path: '/a/:assetToken',
     url: '/a/def456',
-    heading: 'Report form',
+    heading: 'Split air conditioner',
     layout: PUBLIC,
-    param: 'assetToken: def456',
   },
   {
     path: '/report/:assetId',
     url: '/report/7',
-    heading: 'Report form',
+    heading: 'We need to know which asset this is',
     layout: PUBLIC,
-    param: 'assetId: 7',
   },
-  { path: '/find', url: '/find', heading: 'Find asset', layout: PUBLIC },
+  { path: '/find', url: '/find', heading: 'Find an asset', layout: PUBLIC },
   {
     path: '/submitted/:code',
-    url: '/submitted/SC-1',
-    heading: 'Confirmation',
+    url: '/submitted/TRK-7K3P9Q',
+    heading: 'Thank you. Your report is in.',
     layout: PUBLIC,
-    param: 'code: SC-1',
   },
-  { path: '/track', url: '/track', heading: 'Tracking', layout: PUBLIC },
+  { path: '/track', url: '/track', heading: 'Track a report', layout: PUBLIC },
   {
+    // A code that is not a real tracking code shows the entry form without asking the server.
     path: '/track/:code',
     url: '/track/SC-2',
-    heading: 'Tracking',
+    heading: 'Track a report',
     layout: PUBLIC,
-    param: 'code: SC-2',
   },
   { path: '/login', url: '/login', heading: 'Staff login', layout: PUBLIC },
   { path: '/admin', url: '/admin', heading: 'Dashboard', layout: STAFF },
@@ -89,9 +85,28 @@ describe('routes', () => {
     );
     // The QR sheet (P1-T6) loads one block's codes; a block with no rooms is enough here.
     const qrSheet = { data: { block: { id: 32, code: '32', name: 'Block 32' }, rooms: [] } };
+    // The public pages (P2-T6) load their own data; the shape is all they need here.
+    const place = {
+      room: { id: 1, floor: 2, number: '204', label: 'Staff room' },
+      block: { id: 1, code: '32', name: 'Block 32' },
+    };
+    const assetType = { id: 1, name: 'Air conditioner' };
+    const asset = {
+      id: 7,
+      assetCode: 'AC-32-204-01',
+      name: 'Split air conditioner',
+      status: 'OPERATIONAL',
+      qrToken: 'def4567890',
+      assetType,
+    };
     mockApi({
       user: layout === STAFF ? ADMIN_USER : null,
-      routes: { ...lists, '/blocks/32/qr-sheet': qrSheet },
+      routes: {
+        ...lists,
+        '/blocks/32/qr-sheet': qrSheet,
+        '/public/rooms/abc123': { data: { ...place, assets: [{ ...asset, openIssueCount: 0 }] } },
+        '/public/assets/def456': { data: { ...place, asset, openTickets: [] } },
+      },
     });
     renderAt(url);
 

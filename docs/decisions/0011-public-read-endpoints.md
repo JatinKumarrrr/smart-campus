@@ -34,3 +34,7 @@ Criticality and room/asset `qrToken`s are not sent on the room and asset pages (
 ## 4. Structure
 
 `routes/public.js` (mounted at `/api/public`) → `controllers/publicController.js` → `services/publicService.js` (visibility rules, room, asset, search) and `services/duplicateService.js`. Validation is in `validators/public.js`; `issueType` uses the Prisma `IssueType` enum.
+
+## Addendum (P2-T6, 2026-11-16): `qrToken` on room-page assets
+
+`GET /api/public/rooms/:qrToken` now also sends `qrToken` for each asset (additive field, no new route), so the room page can link to `/a/:assetToken`, which survives a refresh and a pasted link. This replaces the sentence above that said asset tokens are only returned by search. The room's own token, the asset page's token and criticality are still not sent. An asset token only opens the same public asset page that its printed QR code opens. See [decision 0015](0015-public-pages.md).
