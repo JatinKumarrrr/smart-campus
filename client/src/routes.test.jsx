@@ -78,10 +78,9 @@ describe('routes', () => {
     // Staff pages need a signed-in admin. /login is a guest page (a signed-in user is sent away).
     // Master-data screens (P1-T5) load lists; an empty page of each is enough here.
     const lists = Object.fromEntries(
-      ['/blocks', '/rooms', '/assets', '/asset-types', '/departments', '/users'].map((list) => [
-        list,
-        listPage([]),
-      ]),
+      ['/blocks', '/rooms', '/assets', '/asset-types', '/departments', '/users', '/tickets'].map(
+        (list) => [list, listPage([])],
+      ),
     );
     // The QR sheet (P1-T6) loads one block's codes; a block with no rooms is enough here.
     const qrSheet = { data: { block: { id: 32, code: '32', name: 'Block 32' }, rooms: [] } };

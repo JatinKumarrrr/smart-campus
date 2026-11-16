@@ -23,6 +23,31 @@ export function formatDate(value) {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+// "16 Nov 2026, 3:45 pm" in the viewer's time zone (staff pages), or "—".
+export function formatDateTime(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+}
+
+// "3 days", "5 h", "20 min" for a length of time in milliseconds.
+export function durationText(ms) {
+  const minutes = Math.max(1, Math.round(Math.abs(ms) / 60000));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${hours} h`;
+  const days = Math.round(hours / 24);
+  return `${days} days`;
+}
+
 // Public pages show every date and time in Indian Standard Time, whatever the viewer's device
 // is set to (project owner's rule, P2-T6).
 export const PUBLIC_TIME_ZONE = 'Asia/Kolkata';
