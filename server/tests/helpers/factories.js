@@ -67,3 +67,47 @@ export async function createUser(overrides = {}) {
     },
   });
 }
+
+// A ticket on an asset. Department comes from the asset's type unless given.
+export async function createTicket(overrides = {}) {
+  const assetId = overrides.assetId ?? (await createAsset()).id;
+  const departmentId =
+    overrides.departmentId ??
+    (
+      await prisma.asset.findUnique({
+        where: { id: assetId },
+        select: { assetType: { select: { departmentId: true } } },
+      })
+    ).assetType.departmentId;
+  return prisma.ticket.create({
+    data: {
+      issueType: 'NOT_WORKING',
+      title: 'Air conditioner – Not working',
+      priority: 'HIGH',
+      dueAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      ...overrides,
+      assetId,
+      departmentId,
+    },
+  });
+}
+
+let reportCounter = 0;
+
+// A report on a ticket, with reporter data so tests can prove it is never returned.
+export async function createReport(ticket, overrides = {}) {
+  reportCounter += 1;
+  return prisma.report.create({
+    data: {
+      trackingCode: `TRK-T${String(reportCounter).padStart(5, '0')}`,
+      ticketId: ticket.id,
+      assetId: ticket.assetId,
+      issueType: ticket.issueType,
+      description: 'It stopped working this morning.',
+      reporterName: 'Secret Reporter',
+      reporterEmail: 'secret.reporter@example.com',
+      linkType: 'NEW_TICKET',
+      ...overrides,
+    },
+  });
+}
