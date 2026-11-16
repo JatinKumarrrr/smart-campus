@@ -1,7 +1,7 @@
 # Progress log
 
 ## Current status
-Phase: **P1 is complete** (exit check passed 2026-11-16, details below). **Next card: P2-T1 (rule services).** History: **P0 is complete:** P0-T1 to P0-T5 are done and merged to `main` (merge commits; PR #6 merged 2026-11-06). P1-T1 (staff authentication) is merged ([PR #7](https://github.com/JatinKumarrrr/smart-campus/pull/7)). P1-T2 (master data API) is merged ([PR #8](https://github.com/JatinKumarrrr/smart-campus/pull/8)). P1-T3 (QR generation) is merged ([PR #9](https://github.com/JatinKumarrrr/smart-campus/pull/9)). P1-T4 (login and protected routes) is merged ([PR #10](https://github.com/JatinKumarrrr/smart-campus/pull/10)). P1-T5 (admin master-data screens) is merged ([PR #11](https://github.com/JatinKumarrrr/smart-campus/pull/11)). P1-T6 (QR print sheet) is merged ([PR #12](https://github.com/JatinKumarrrr/smart-campus/pull/12)).
+Phase: **P2 in progress.** P2-T1 (rule services) is done, PR open for review. **Next card: P2-T2 (public read endpoints).** P1 is complete (exit check passed 2026-11-16, details below). History: **P0 is complete:** P0-T1 to P0-T5 are done and merged to `main` (merge commits; PR #6 merged 2026-11-06). P1-T1 (staff authentication) is merged ([PR #7](https://github.com/JatinKumarrrr/smart-campus/pull/7)). P1-T2 (master data API) is merged ([PR #8](https://github.com/JatinKumarrrr/smart-campus/pull/8)). P1-T3 (QR generation) is merged ([PR #9](https://github.com/JatinKumarrrr/smart-campus/pull/9)). P1-T4 (login and protected routes) is merged ([PR #10](https://github.com/JatinKumarrrr/smart-campus/pull/10)). P1-T5 (admin master-data screens) is merged ([PR #11](https://github.com/JatinKumarrrr/smart-campus/pull/11)). P1-T6 (QR print sheet) is merged ([PR #12](https://github.com/JatinKumarrrr/smart-campus/pull/12)).
 
 Repository location: the repo moved to `D:\smart-campus` after a storage issue on the old drive. Git's `safe.directory` was added for the new path and the npm workspace links were rebuilt (`npm install`).
 
@@ -90,6 +90,17 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
   - **Permission tests:** `masterDataAccess.test.js`, `qr.test.js` and `auth.test.js` cover 401 without login and 403 for a technician; QR and master-data routes use `requireRole('ADMIN')`.
   - **Still not done in P1:** HawkScan (see Known issues).
 
+- **P2-T1 · Rule services (2026-11-16), done, PR open for review.**
+  - **Server only, pure functions, no Prisma:** `services/priorityService.js` `computePriority(issueType, criticality)` (§14.1), `services/slaService.js` `dueAt(priority, from)` (§14.2), `services/ticketStateMachine.js` with the §9 table as a frozen `transitions` map (assign, reject, merge, reassign, start, resolve, close, reopen) and `assertTransition({ ticket, action, to, actor, input })`. Every number comes from `rules.js`.
+  - **`action` added to the card's signature (approved):** reject and merge both go SUBMITTED → REJECTED. `to` must still match the row.
+  - **Errors:** unknown action or wrong `to` → 409 INVALID_TRANSITION; wrong role, technician not assigned, NO_FAULT_FOUND by a non-admin → 403 FORBIDDEN; wrong state → 409 INVALID_TRANSITION; missing or invalid input (technicianId, reason ≥ 5, targetTicketId, comment, priority, log) and NOT_FIXED resolve → 400 VALIDATION_ERROR with `details`. See [decision 0010](decisions/0010-rule-services.md).
+  - **Not used by any route yet.** P2-T5 adds the database checks (technician exists, merge target open on the same asset), side effects and event rows.
+  - **No package, schema, route or rules.js change.**
+  - **Verified:**
+    - Root server suite passes: 279 tests in 21 suites (104 new: priority 27, SLA 7, state machine 70, with 19 allowed and 48 forbidden-transition tests, one of which checks all 40 wrong-state combinations). `npm run lint` and `prettier --check .` clean. Client unchanged, not re-run.
+    - **Deliberate break:** letting a technician reject made 3 tests fail ("has exactly the 8 rows of the §9 table", "technician rejects", "a technician who may never do an action gets 403 even in the wrong state"). The file was restored and all tests pass again. The first try showed "technician rejects" passing for the wrong reason (unassigned ticket), so the three admin-only role rows now use a ticket assigned to that technician.
+  - **Not done this card (skipped by the project owner):** HawkScan and headless browser runs.
+
 ## Decisions and assumptions
 None of these change a LOCKED decision.
 - **ESLint 9, not 10.** `eslint-plugin-react` does not support ESLint 10 yet. Revisit when it does.
@@ -101,6 +112,7 @@ None of these change a LOCKED decision.
 - **Client auth: [decision 0007](decisions/0007-client-auth.md).** Session from `/auth/me` in the Query cache, role list per route, 401 interceptor clears the user, admin may open `/tech`, sidebar hides links by role.
 - **Admin master-data screens: [decision 0008](decisions/0008-admin-master-data-screens.md).** Technicians may read the asset list (search and status filters only), API field errors shown on fields (409 → "Already exists."), PATCH sends only changed fields, filters in the URL, dropdowns load up to 100 rows.
 - **QR print sheet: [decision 0009](decisions/0009-qr-print-sheet.md).** StaffShell hides its sidebar, top bar and footer when any staff page is printed; print colours come from `theme.app.print`; the localhost warning also covers 127.x, 0.0.0.0 and ::1.
+- **Rule services: [decision 0010](decisions/0010-rule-services.md).** `assertTransition` takes an `action` (reject and merge share SUBMITTED → REJECTED); 403 before 409; all input problems in one 400; database checks and side effects left for P2-T5.
 - **Design system: [decision 0003](decisions/0003-design-system.md).** DESIGN.md overrides SDLC §17 "Design rules". Every colour lives in `client/src/theme.js`, and an ESLint rule blocks hex/rgb/hsl strings elsewhere in `client/src`.
 - **`/styleguide` is the only added route.** It is approved, open, inside StaffShell and not in the sidebar.
 - **Shells are told apart in tests by `data-testid`** (`public-shell`, `staff-shell`), not by header text.
