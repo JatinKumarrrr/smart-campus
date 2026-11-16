@@ -7,7 +7,8 @@ import { findDuplicates } from './duplicateService.js';
 // assets that are not RETIRED and sit in such a room. Everything else answers 404 or is left out.
 // No query here selects reports, so reporter name and email can never be returned.
 const VISIBLE_ROOM = { isActive: true, block: { isActive: true } };
-const VISIBLE_ASSET = { status: { not: 'RETIRED' }, room: VISIBLE_ROOM };
+// Exported so report submission (reportService) uses the same rule.
+export const VISIBLE_ASSET = { status: { not: 'RETIRED' }, room: VISIBLE_ROOM };
 
 export const SEARCH_LIMIT = 20;
 
