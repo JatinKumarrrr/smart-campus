@@ -101,7 +101,7 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
     - **Deliberate break:** letting a technician reject made 3 tests fail ("has exactly the 8 rows of the §9 table", "technician rejects", "a technician who may never do an action gets 403 even in the wrong state"). The file was restored and all tests pass again. The first try showed "technician rejects" passing for the wrong reason (unassigned ticket), so the three admin-only role rows now use a ticket assigned to that technician.
   - **Not done this card (skipped by the project owner):** HawkScan and headless browser runs.
 
-- **P2-T2 · Public read endpoints (2026-11-16), done.** PR open for review.
+- **P2-T2 · Public read endpoints (2026-11-16), done.** [PR #15](https://github.com/JatinKumarrrr/smart-campus/pull/15) is open for review.
   - **First commit on the branch:** the project owner's CLAUDE.md edit (no-quiz rule), alone.
   - **Endpoints (SDLC §15), no login:** `GET /api/public/rooms/:qrToken` (room, block, assets with `openIssueCount`), `GET /api/public/assets/:qrToken` (asset, room, block, open tickets: reference, issue type, status, createdAt), `GET /api/public/search?q=` (asset code, room number, block code or name; max 20), `GET /api/public/duplicate-check?assetId=&issueType=` (`suggestedTicket` + `otherOpenIssues`).
   - **Rules:** RETIRED assets, inactive rooms and **rooms in inactive blocks** (approved assumption) are hidden: 404 by token or id, left out of search. Bad token, `q` or query → 400. No reporter data in any response. No rate limit on these GETs (approved). See [decision 0011](decisions/0011-public-read-endpoints.md).
