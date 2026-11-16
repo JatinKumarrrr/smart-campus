@@ -7,9 +7,13 @@ import { validate } from '../middleware/validate.js';
 import { idParamsSchema } from '../validators/common.js';
 import {
   assignBodySchema,
+  commentBodySchema,
+  emptyBodySchema,
   listTicketsQuery,
+  logBodySchema,
   mergeBodySchema,
   rejectBodySchema,
+  reopenBodySchema,
 } from '../validators/tickets.js';
 
 // SDLC §15 "Tickets" (staff), §7 permission matrix. Login, then role, then input.
@@ -42,6 +46,43 @@ router.post(
   idParam,
   validate(mergeBodySchema),
   asyncHandler(ticketsController.merge),
+);
+
+// P2-T5b. start, logs and comments: Admin or the assigned technician (checked in the service).
+router.post(
+  '/:id/start',
+  staff,
+  idParam,
+  validate(emptyBodySchema),
+  asyncHandler(ticketsController.start),
+);
+router.post(
+  '/:id/logs',
+  staff,
+  idParam,
+  validate(logBodySchema),
+  asyncHandler(ticketsController.addLog),
+);
+router.post(
+  '/:id/close',
+  adminOnly,
+  idParam,
+  validate(emptyBodySchema),
+  asyncHandler(ticketsController.close),
+);
+router.post(
+  '/:id/reopen',
+  adminOnly,
+  idParam,
+  validate(reopenBodySchema),
+  asyncHandler(ticketsController.reopen),
+);
+router.post(
+  '/:id/comments',
+  staff,
+  idParam,
+  validate(commentBodySchema),
+  asyncHandler(ticketsController.addComment),
 );
 
 export default router;

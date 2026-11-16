@@ -2,42 +2,12 @@
 // load the ticket → database checks → assertTransition → compare-and-set update → side effects
 // → event rows. If any step fails, nothing is saved. See decision 0014.
 import { OPEN_STATUSES } from '../config/rules.js';
-import { AppError } from '../lib/errors.js';
 import { prisma } from '../lib/prisma.js';
 import * as eventService from './eventService.js';
 import { dueAt } from './slaService.js';
+import { compareAndSet, fieldError, loadTicket, TICKET_SELECT } from './ticketHelpers.js';
 import { getTicket } from './ticketQueryService.js';
 import { assertTransition } from './ticketStateMachine.js';
-
-const TICKET_SELECT = {
-  id: true,
-  reference: true,
-  status: true,
-  assignedToId: true,
-  priority: true,
-  assetId: true,
-  createdAt: true,
-};
-
-const fieldError = (field, message) =>
-  new AppError(400, 'VALIDATION_ERROR', 'The request is not valid.', [{ field, message }]);
-
-async function loadTicket(tx, id) {
-  const ticket = await tx.ticket.findUnique({ where: { id }, select: TICKET_SELECT });
-  if (!ticket) {
-    throw new AppError(404, 'NOT_FOUND', 'Ticket not found.');
-  }
-  return ticket;
-}
-
-// Compare-and-set: the update happens only if the ticket is still in the state we checked.
-// Two requests at the same moment cannot both win; the loser gets 409.
-async function compareAndSet(tx, where, data) {
-  const { count } = await tx.ticket.updateMany({ where, data });
-  if (count === 0) {
-    throw new AppError(409, 'INVALID_TRANSITION', 'The ticket changed meanwhile. Reload it.');
-  }
-}
 
 // The technician must exist, be active and have the TECHNICIAN role. Any department is allowed
 // (the admin screen lists the routed department first).
