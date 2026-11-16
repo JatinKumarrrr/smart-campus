@@ -17,6 +17,7 @@ import RoomPage from './pages/public/RoomPage.jsx';
 import SubmittedPage from './pages/public/SubmittedPage.jsx';
 import TrackPage from './pages/public/TrackPage.jsx';
 import StyleguidePage from './pages/StyleguidePage.jsx';
+import TechJobsPage from './pages/tech/TechJobsPage.jsx';
 import TicketDetailPage from './pages/tickets/TicketDetailPage.jsx';
 import TicketQueuePage from './pages/tickets/TicketQueuePage.jsx';
 
@@ -52,7 +53,7 @@ export const staffRoutes = [
     roles: ANY_STAFF,
     element: <TicketDetailPage />,
   },
-  { path: '/tech', title: 'My jobs', roles: ANY_STAFF },
+  { path: '/tech', title: 'My jobs', roles: ANY_STAFF, element: <TechJobsPage /> },
   { path: '/assets', title: 'Assets', roles: ANY_STAFF, element: <AssetsPage /> },
   { path: '/assets/:id', title: 'Asset detail', roles: ANY_STAFF },
   {

@@ -34,6 +34,7 @@ import { useTicket, useTicketAction } from '../../hooks/useTickets.js';
 import { formatDate, formatDateTime } from '../../lib/dates.js';
 import { issueLabel } from '../../lib/issueTypes.js';
 import { ADMIN } from '../../lib/roles.js';
+import AddLogDialog from './AddLogDialog.jsx';
 import AssignDialog from './AssignDialog.jsx';
 import CommentBox from './CommentBox.jsx';
 import MergeDialog from './MergeDialog.jsx';
@@ -45,6 +46,7 @@ const ACTION_BUTTONS = {
   assign: { label: 'Assign', Icon: AssignmentIndOutlined, variant: 'contained' },
   reassign: { label: 'Reassign', Icon: SwapHorizRounded, variant: 'outlined' },
   start: { label: 'Start job', Icon: PlayArrowRounded, variant: 'contained' },
+  log: { label: 'Add log', Icon: BuildOutlined, variant: 'contained' },
   merge: { label: 'Merge', Icon: CallMergeRounded, variant: 'outlined' },
   reject: { label: 'Reject', Icon: BlockRounded, variant: 'outlined', color: 'error' },
   close: { label: 'Close ticket', Icon: LockOutlined, variant: 'contained' },
@@ -286,6 +288,16 @@ function TicketView({ ticket, user, onToast, toast }) {
       )}
       {open === 'merge' && (
         <MergeDialog ticket={ticket} onClose={() => setOpen(null)} onDone={done('merge')} />
+      )}
+      {open === 'log' && (
+        <AddLogDialog
+          ticket={ticket}
+          onClose={() => setOpen(null)}
+          onDone={(updated) => {
+            setOpen(null);
+            onToast({ message: updated?.status === 'RESOLVED' ? 'Job resolved.' : 'Log added.' });
+          }}
+        />
       )}
       {open === 'reopen' && (
         <ReopenDialog ticket={ticket} onClose={() => setOpen(null)} onDone={done('reopen')} />

@@ -20,11 +20,11 @@ No LOCKED decision changes here. Client only: no server, schema, route, response
 |---|---|---|
 | SUBMITTED | Assign, Reject, Merge | — |
 | ASSIGNED | Reassign, Start job | Start job |
-| IN_PROGRESS | — (Add log in P2-T8) | — (Add log in P2-T8) |
+| IN_PROGRESS | Add log (P2-T8) | Add log (P2-T8) |
 | RESOLVED | Close, Reopen | — |
 | CLOSED / REJECTED | — ("Nothing more can be done") | — |
 
-- **"Add log / resolve" belongs to P2-T8 (project owner's decision).** P2-T8 builds the Add log dialog for `/tech` and **must also add an Add log button to `/tickets/:id` for both roles** (admin, and the assigned technician) on IN_PROGRESS tickets.
+- **"Add log / resolve" belongs to P2-T8 (project owner's decision).** P2-T8 builds the Add log dialog for `/tech` and adds an Add log button to `/tickets/:id` for both roles (admin, and the assigned technician) on IN_PROGRESS tickets. **Done in P2-T8, see [decision 0017](0017-technician-jobs.md).**
 - **After every action** all `['tickets', …]` queries reload from the server (also after a failure, since a 409 means the ticket changed). The success message shows only once the fresh ticket has arrived.
 - **Reporter name, email and tracking code** are shown only when the signed-in user is an Admin. The server already leaves them out for technicians (decision 0014 §4.7); the page checks the role as well.
 - **States:** skeleton; "Ticket not found" for 404, 400 or a non-numeric id (no request sent); "This ticket isn't assigned to you" for a technician's 403; error with Try again otherwise. A 4xx is not retried; a 5xx is retried once after 300 ms.
