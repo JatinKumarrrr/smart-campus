@@ -70,7 +70,12 @@ export function listPage(rows, { page = 1, pageSize = 20, total = rows.length } 
 // Shows the current URL, so tests can check where a redirect ended up.
 function LocationProbe() {
   const location = useLocation();
-  return <div data-testid="location">{location.pathname}</div>;
+  return (
+    <>
+      <div data-testid="location">{location.pathname}</div>
+      <div data-testid="location-search">{location.search}</div>
+    </>
+  );
 }
 
 // Renders the real routes at `url` with the real theme and auth providers.
