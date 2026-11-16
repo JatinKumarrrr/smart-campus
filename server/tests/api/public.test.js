@@ -77,15 +77,17 @@ describe('GET /api/public/rooms/:qrToken', () => {
       assetCode: 'AC-32-204-01',
       name: 'Split air conditioner',
       status: 'OPERATIONAL',
+      qrToken: asset.qrToken,
       assetType: { id: assetType.id, name: 'Air conditioner' },
       openIssueCount: 2,
     });
   });
 
-  test('does not send the qrToken or criticality of assets', async () => {
+  test("sends each asset's qrToken but not its criticality", async () => {
     const res = await get(`/api/public/rooms/${room.qrToken}`);
-    expect(res.body.data.assets[0]).not.toHaveProperty('qrToken');
+    expect(res.body.data.assets[0].qrToken).toBe(asset.qrToken);
     expect(res.body.data.assets[0]).not.toHaveProperty('criticality');
+    expect(res.body.data.room).not.toHaveProperty('qrToken');
   });
 
   test('unknown token → 404', async () => {
