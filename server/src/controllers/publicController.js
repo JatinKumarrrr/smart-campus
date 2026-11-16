@@ -1,4 +1,5 @@
 import * as publicService from '../services/publicService.js';
+import * as reportService from '../services/reportService.js';
 
 // Reads the validated input, calls the public service, and sends { data }.
 export async function room(req, res) {
@@ -15,4 +16,8 @@ export async function search(req, res) {
 
 export async function duplicateCheck(req, res) {
   res.json({ data: await publicService.duplicateCheck(req.validatedQuery) });
+}
+
+export async function submitReport(req, res) {
+  res.status(201).json({ data: await reportService.submitReport(req.validated) });
 }

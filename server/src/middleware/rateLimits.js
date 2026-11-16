@@ -14,3 +14,17 @@ export const loginLimiter = rateLimit({
   handler: (req, res, next) =>
     next(new AppError(429, 'RATE_LIMITED', 'Too many login attempts. Please try again later.')),
 });
+
+// POST /api/public/reports: RATE_LIMITS.reports per IP (SDLC §15). Every request counts,
+// valid or not, so spam that fails validation still uses up the allowance.
+export const reportsStore = new MemoryStore();
+
+export const reportsLimiter = rateLimit({
+  windowMs: RATE_LIMITS.reports.windowMs,
+  limit: RATE_LIMITS.reports.max,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  store: reportsStore,
+  handler: (req, res, next) =>
+    next(new AppError(429, 'RATE_LIMITED', 'Too many reports. Please try again later.')),
+});
