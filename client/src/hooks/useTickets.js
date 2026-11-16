@@ -21,11 +21,13 @@ export function useTicketList(params, options = {}) {
   });
 }
 
-export function useTicket(id) {
+export function useTicket(id, options = {}) {
   return useQuery({
     queryKey: [ROOT, 'detail', id],
     queryFn: () => fetchTicket(id),
     retry: retryServerErrors,
+    retryDelay: 300,
+    ...options,
   });
 }
 

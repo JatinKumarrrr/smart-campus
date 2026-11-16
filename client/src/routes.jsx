@@ -17,6 +17,7 @@ import RoomPage from './pages/public/RoomPage.jsx';
 import SubmittedPage from './pages/public/SubmittedPage.jsx';
 import TrackPage from './pages/public/TrackPage.jsx';
 import StyleguidePage from './pages/StyleguidePage.jsx';
+import TicketDetailPage from './pages/tickets/TicketDetailPage.jsx';
 import TicketQueuePage from './pages/tickets/TicketQueuePage.jsx';
 
 // Screens from SDLC report section 17, plus the home page and /styleguide (P0-T5).
@@ -45,7 +46,12 @@ export const staffRoutes = [
     roles: ADMIN_ONLY,
     element: <TicketQueuePage />,
   },
-  { path: '/tickets/:id', title: 'Ticket detail', roles: ANY_STAFF },
+  {
+    path: '/tickets/:id',
+    title: 'Ticket detail',
+    roles: ANY_STAFF,
+    element: <TicketDetailPage />,
+  },
   { path: '/tech', title: 'My jobs', roles: ANY_STAFF },
   { path: '/assets', title: 'Assets', roles: ANY_STAFF, element: <AssetsPage /> },
   { path: '/assets/:id', title: 'Asset detail', roles: ANY_STAFF },
