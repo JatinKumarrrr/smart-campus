@@ -18,6 +18,7 @@ How we work:
 - You may run git commands, but show each one and explain it briefly.
 - At the end of each card, update docs/progress.md and commit.
 - New card P0-T5 (Design system and UI kit) comes after P0-T4 and before any P1 frontend card.
+- Don't quiz me or ask viva questions. Keep explanations short and only when I ask.
 
 Other helpers:
 - I also use ChatGPT for small doubts. If I paste advice from it, check it against
