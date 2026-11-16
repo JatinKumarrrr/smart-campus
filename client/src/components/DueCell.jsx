@@ -2,12 +2,12 @@ import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
 import WarningAmberRounded from '@mui/icons-material/WarningAmberRounded';
 import { Stack, Typography } from '@mui/material';
 import { OPEN_STATUSES } from '../api/tickets.js';
-import { durationText, formatDateTime } from '../lib/dates.js';
+import { durationText, formatDateTime, formatDateTimeIst } from '../lib/dates.js';
 
-// Due time of a ticket (SDLC §14.2). Overdue shows a warning icon and the words "Overdue by",
+// Due time of a ticket (SDLC §14.2). `ist` shows the tooltip time in IST (the /tech page). Overdue shows a warning icon and the words "Overdue by",
 // so colour is never the only signal (DESIGN.md). Closed, resolved and rejected tickets have
 // no due time to show.
-export default function DueCell({ ticket, now = Date.now() }) {
+export default function DueCell({ ticket, now = Date.now(), ist = false }) {
   if (!OPEN_STATUSES.includes(ticket.status) || !ticket.dueAt) {
     return (
       <Typography variant="body2" color="text.secondary">
@@ -23,7 +23,7 @@ export default function DueCell({ ticket, now = Date.now() }) {
       direction="row"
       spacing={0.75}
       sx={{ alignItems: 'center', whiteSpace: 'nowrap' }}
-      title={formatDateTime(ticket.dueAt)}
+      title={ist ? formatDateTimeIst(ticket.dueAt) : formatDateTime(ticket.dueAt)}
     >
       <Icon
         aria-hidden

@@ -11,6 +11,7 @@ const ALL_ACTIONS = [
   'Assign',
   'Reassign',
   'Start job',
+  'Add log',
   'Merge',
   'Reject',
   'Close ticket',
@@ -57,12 +58,12 @@ describe('ticket detail: which actions are shown', () => {
   it.each([
     ['admin', ADMIN_USER, 'SUBMITTED', ['Assign', 'Merge', 'Reject']],
     ['admin', ADMIN_USER, 'ASSIGNED', ['Reassign', 'Start job']],
-    ['admin', ADMIN_USER, 'IN_PROGRESS', []],
+    ['admin', ADMIN_USER, 'IN_PROGRESS', ['Add log']],
     ['admin', ADMIN_USER, 'RESOLVED', ['Close ticket', 'Reopen']],
     ['admin', ADMIN_USER, 'CLOSED', []],
     ['admin', ADMIN_USER, 'REJECTED', []],
     ['assigned technician', TECH_USER, 'ASSIGNED', ['Start job']],
-    ['assigned technician', TECH_USER, 'IN_PROGRESS', []],
+    ['assigned technician', TECH_USER, 'IN_PROGRESS', ['Add log']],
     ['assigned technician', TECH_USER, 'RESOLVED', []],
     ['assigned technician', TECH_USER, 'CLOSED', []],
   ])('%s on a %s ticket sees %j', async (who, user, status, expected) => {
