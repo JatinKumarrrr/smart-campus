@@ -90,7 +90,7 @@ Each was reviewed and merged to `main`, except where an entry says otherwise.
   - **Permission tests:** `masterDataAccess.test.js`, `qr.test.js` and `auth.test.js` cover 401 without login and 403 for a technician; QR and master-data routes use `requireRole('ADMIN')`.
   - **Still not done in P1:** HawkScan (see Known issues).
 
-- **P2-T1 · Rule services (2026-11-16), done, PR open for review.**
+- **P2-T1 · Rule services (2026-11-16), done.** [PR #14](https://github.com/JatinKumarrrr/smart-campus/pull/14) is open for review.
   - **Server only, pure functions, no Prisma:** `services/priorityService.js` `computePriority(issueType, criticality)` (§14.1), `services/slaService.js` `dueAt(priority, from)` (§14.2), `services/ticketStateMachine.js` with the §9 table as a frozen `transitions` map (assign, reject, merge, reassign, start, resolve, close, reopen) and `assertTransition({ ticket, action, to, actor, input })`. Every number comes from `rules.js`.
   - **`action` added to the card's signature (approved):** reject and merge both go SUBMITTED → REJECTED. `to` must still match the row.
   - **Errors:** unknown action or wrong `to` → 409 INVALID_TRANSITION; wrong role, technician not assigned, NO_FAULT_FOUND by a non-admin → 403 FORBIDDEN; wrong state → 409 INVALID_TRANSITION; missing or invalid input (technicianId, reason ≥ 5, targetTicketId, comment, priority, log) and NOT_FIXED resolve → 400 VALIDATION_ERROR with `details`. See [decision 0010](decisions/0010-rule-services.md).
