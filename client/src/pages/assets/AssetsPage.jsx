@@ -14,7 +14,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import {
   ASSET_STATUS_META,
   AssetStatusChip,
@@ -41,6 +41,7 @@ const DEFAULTS = { q: '', block: '', room: '', type: '', status: '', page: 1, pa
 export default function AssetsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === ADMIN;
+  const navigate = useNavigate();
   const [state, setState] = useSearchState(DEFAULTS);
   const [search, setSearch] = useState(state.q);
   const debouncedSearch = useDebouncedValue(search);
@@ -323,6 +324,15 @@ export default function AssetsPage() {
           label="Assets"
           query={assets}
           columns={columns}
+          // The whole row opens /assets/:id (P3-T4). The asset code stays a real link for the
+          // keyboard and screen readers; clicks on buttons and links keep their own action.
+          rowProps={(asset) => ({
+            onClick: (event) => {
+              if (event.target.closest('a, button, input, [role="button"]')) return;
+              navigate(`/assets/${asset.id}`);
+            },
+            sx: { cursor: 'pointer' },
+          })}
           errorTitle="Couldn't load assets"
           empty={
             hasFilters

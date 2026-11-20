@@ -36,3 +36,7 @@ No LOCKED decision changes here. SDLC §14.4, §14.5 and §14.6 are implemented 
 | Thresholds | ratio ≥ `reviewRatio` → "Review for replacement"; ≥ `watchRatio` → "Watch"; else no flag. |
 | Dates in reasons | IST, "3 Sep" style. Day and month come from `Intl` in Asia/Kolkata; month names from a fixed list, because newer ICU data writes "Sept" in en-GB. |
 | Loader scope | The whole history up to `now` (all tickets, rejected included, and all logs): lifetime cost needs every log, and P3-T4 lists every ticket. `now` makes "as of" evaluation possible. P3-T2's ranking lists may load in bulk instead. |
+
+## Addendum (P3-T4, decision 0021)
+
+Additive fields for the asset page, with every existing field unchanged: `score` also returns `weights`, `details.ticketIds` and `details.openDaysByTicket`; `repairVsReplace` also returns `byTicket` and `missingCostTicketIds`. `recurrenceService` gains a separate export `frequencyTicketIds(tickets, now)` (`evaluate()` is unchanged), and `assetHistoryService` gains `getAssetTicketHistory(assetId, now)` (`getAssetHistory` is unchanged).

@@ -2,9 +2,9 @@
 // services; no scoring rules live here. Everything is computed on request and never stored.
 import { RECURRENCE, RISK } from '../config/rules.js';
 import { prisma } from '../lib/prisma.js';
-import { getAssetHistory } from './assetHistoryService.js';
+import { getAssetHistory, getAssetTicketHistory } from './assetHistoryService.js';
 import { repairVsReplace } from './costService.js';
-import { evaluate, MS_PER_DAY } from './recurrenceService.js';
+import { evaluate, frequencyTicketIds, MS_PER_DAY } from './recurrenceService.js';
 import { score } from './riskService.js';
 
 // The asset fields every analytics response shows.
@@ -32,21 +32,40 @@ const OLDEST_FIRST = [{ createdAt: 'asc' }, { id: 'asc' }];
 // Plain string comparison, so the order does not depend on the machine's locale.
 const byCode = (a, b) => (a.assetCode < b.assetCode ? -1 : a.assetCode > b.assetCode ? 1 : 0);
 
-// One asset: score, factors, reasons, recurrence flags and repair-vs-replace.
+// One asset: score, factors, reasons, recurrence flags, repair-vs-replace and the ticket history.
 // Uses the asset's whole history (P3-T1 loader), so lifetime cost covers every log.
 // Unknown asset → 404 from the loader. A RETIRED asset still answers (decision 0019).
+// Additive fields for the asset page (decision 0021): recurrence.frequency.ticketIds and
+// `tickets`, each row with the cost of its logs from costService. No reporter data.
 export async function getAssetRisk(assetId, now = new Date(), db = prisma) {
-  const [history, summary] = await Promise.all([
-    getAssetHistory(assetId, now, db),
+  const history = await getAssetHistory(assetId, now, db);
+  const [summary, ticketRows] = await Promise.all([
     db.asset.findUnique({ where: { id: assetId }, select: ASSET_SUMMARY }),
+    getAssetTicketHistory(assetId, now, db),
   ]);
   const { asset, tickets, logs } = history;
+
+  const recurrence = evaluate(tickets, now);
+  const costs = repairVsReplace({ logs, replacementCost: asset.replacementCost });
+  const costByTicket = new Map(costs.byTicket.map((entry) => [entry.ticketId, entry]));
 
   return {
     asset: summary,
     risk: score({ criticality: asset.criticality, tickets, now }),
-    recurrence: evaluate(tickets, now),
-    repairVsReplace: repairVsReplace({ logs, replacementCost: asset.replacementCost }),
+    recurrence: {
+      ...recurrence,
+      frequency: { ...recurrence.frequency, ticketIds: frequencyTicketIds(tickets, now) },
+    },
+    repairVsReplace: costs,
+    tickets: ticketRows.map((ticket) => {
+      const cost = costByTicket.get(ticket.id);
+      return {
+        ...ticket,
+        cost: cost ? cost.cost : 0,
+        logCount: cost ? cost.logCount : 0,
+        logsMissingCost: cost ? cost.logsMissingCost : 0,
+      };
+    }),
   };
 }
 

@@ -6,6 +6,7 @@ import { ADMIN, TECHNICIAN } from './lib/roles.js';
 import LocationsPage from './pages/admin/LocationsPage.jsx';
 import QrSheetPage from './pages/admin/QrSheetPage.jsx';
 import SettingsPage from './pages/admin/settings/SettingsPage.jsx';
+import AssetDetailPage from './pages/assets/AssetDetailPage.jsx';
 import AssetsPage from './pages/assets/AssetsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -55,7 +56,12 @@ export const staffRoutes = [
   },
   { path: '/tech', title: 'My jobs', roles: ANY_STAFF, element: <TechJobsPage /> },
   { path: '/assets', title: 'Assets', roles: ANY_STAFF, element: <AssetsPage /> },
-  { path: '/assets/:id', title: 'Asset detail', roles: ANY_STAFF },
+  {
+    path: '/assets/:id',
+    title: 'Asset detail',
+    roles: ANY_STAFF,
+    element: <AssetDetailPage />,
+  },
   {
     path: '/admin/locations',
     title: 'Blocks and rooms',

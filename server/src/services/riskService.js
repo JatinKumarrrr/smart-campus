@@ -61,11 +61,23 @@ export function score({ criticality, tickets = [], now }) {
     });
   }
 
+  // Additive (P3-T4, decision 0021): the tickets behind F and D, so every number on the asset
+  // page can list them, and the weights, so the page does not keep its own copy of rules.js.
   return {
     score: rounded,
     band: bandFor(rounded),
     factors: { F: oneDecimal(F), S, P, D: oneDecimal(D) },
-    details: { ticketCount, openDays: oneDecimal(totalOpenDays), quickReturns },
+    weights: { ...weights },
+    details: {
+      ticketCount,
+      openDays: oneDecimal(totalOpenDays),
+      quickReturns,
+      ticketIds: recent.map((t) => t.id),
+      openDaysByTicket: recent.map((t) => ({
+        ticketId: t.id,
+        openDays: oneDecimal(openDays(t, nowMs)),
+      })),
+    },
     reasons,
   };
 }

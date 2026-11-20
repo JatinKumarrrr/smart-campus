@@ -3,7 +3,48 @@ import { describe, expect, it } from 'vitest';
 import apiClient from './api/client.js';
 import { publicRoutes, staffRoutes } from './routes.jsx';
 import { ADMIN_USER, listPage, mockApi, renderAt } from './test/renderApp.jsx';
+import { ASSETS } from './test/masterDataFixtures.js';
 import { ticketDetail } from './test/ticketFixtures.js';
+
+// The smallest answer the asset page (P3-T4) can show.
+function assetRiskFixture() {
+  return {
+    risk: {
+      score: 30,
+      band: 'Moderate',
+      factors: { F: 0, S: 100, P: 0, D: 0 },
+      weights: { F: 0.35, S: 0.25, P: 0.2, D: 0.2 },
+      details: {
+        ticketCount: 0,
+        openDays: 0,
+        quickReturns: [],
+        ticketIds: [],
+        openDaysByTicket: [],
+      },
+      reasons: [{ factor: 'S', text: 'Criticality HIGH' }],
+    },
+    recurrence: {
+      flagged: false,
+      frequency: { fired: false, count: 0, threshold: 3, windowDays: 90, ticketIds: [] },
+      quickRecurrence: { fired: false, returns: [] },
+      reasons: [],
+    },
+    repairVsReplace: {
+      lifetimeCost: 0,
+      replacementCost: null,
+      ratio: null,
+      flag: 'NO_ESTIMATE',
+      message: 'Add a replacement estimate to enable this check',
+      logCount: 0,
+      logsMissingCost: 0,
+      reasons: ['Lifetime repair cost ₹0.00'],
+      caveat: 'Caveat.',
+      byTicket: [],
+      missingCostTicketIds: [],
+    },
+    tickets: [],
+  };
+}
 
 const PUBLIC = 'public-shell';
 const STAFF = 'staff-shell';
@@ -57,7 +98,14 @@ const expectedRoutes = [
   },
   { path: '/tech', url: '/tech', heading: 'My jobs', layout: STAFF },
   { path: '/assets', url: '/assets', heading: 'Assets', layout: STAFF },
-  { path: '/assets/:id', url: '/assets/9', heading: 'Asset detail', layout: STAFF, param: 'id: 9' },
+  {
+    // The page heading is the asset's name; the top bar keeps the route title.
+    path: '/assets/:id',
+    url: '/assets/9',
+    heading: 'Split air conditioner',
+    pageTitle: 'Asset detail',
+    layout: STAFF,
+  },
   { path: '/admin/locations', url: '/admin/locations', heading: 'Blocks and rooms', layout: STAFF },
   { path: '/admin/settings', url: '/admin/settings', heading: 'Settings', layout: STAFF },
   {
@@ -110,6 +158,10 @@ describe('routes', () => {
           '/public/rooms/abc123': { data: { ...place, assets: [{ ...asset, openIssueCount: 0 }] } },
           '/public/assets/def456': { data: { ...place, asset, openTickets: [] } },
           '/tickets/42': { data: ticketDetail({ id: 42 }) },
+          // The asset page (P3-T4) loads the asset and its analytics.
+          '/assets/9': { data: ASSETS[0] },
+          '/assets/9/qr': { data: { url: 'http://x/a/1', pngDataUrl: 'data:image/png;base64,AA' } },
+          '/analytics/assets/9/risk': { data: assetRiskFixture() },
         },
       });
       renderAt(url);

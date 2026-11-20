@@ -6,12 +6,22 @@ import { Box, LinearProgress, Stack, Typography, useTheme } from '@mui/material'
 import { motion } from 'motion/react';
 import ToneChip from './ToneChip.jsx';
 
-// Bands from SDLC report 14.5: 0–29 Low, 30–59 Moderate, 60–100 High.
+// How each band looks. The band itself comes from the server (riskService.bandFor) when given.
+export const BAND_META = {
+  High: { label: 'High', tone: 'danger', Icon: ReportProblemOutlined },
+  Moderate: { label: 'Moderate', tone: 'warning', Icon: WarningAmberRounded },
+  Low: { label: 'Low', tone: 'success', Icon: ShieldOutlined },
+};
+
+// Fallback for previews with no server band (styleguide): SDLC 14.5 bands 0–29, 30–59, 60–100.
 export function riskBand(score) {
-  if (score >= 60) return { label: 'High', tone: 'danger', Icon: ReportProblemOutlined };
-  if (score >= 30) return { label: 'Moderate', tone: 'warning', Icon: WarningAmberRounded };
-  return { label: 'Low', tone: 'success', Icon: ShieldOutlined };
+  if (score >= 60) return BAND_META.High;
+  if (score >= 30) return BAND_META.Moderate;
+  return BAND_META.Low;
 }
+
+// A reason is a string or the server's { factor, text }.
+const reasonText = (reason) => (typeof reason === 'string' ? reason : reason.text);
 
 const SIZE = 148;
 const STROKE = 12;
@@ -20,11 +30,13 @@ const CIRC = 2 * Math.PI * R;
 const ARC = CIRC * 0.75; // a 270° gauge with the gap at the bottom
 
 // Radial risk gauge with factor bars and the reason for each non-zero factor.
-// `factors`: [{ key, label, weight, value }] with value 0–100. `reasons`: strings.
-export default function RiskGauge({ score, factors = [], reasons = [] }) {
+// `factors`: [{ key, label, weight, value, detail? }] with value 0–100; `detail` is shown under
+// the bar (the asset page lists the tickets behind the factor there).
+// `reasons`: strings or { factor, text }. `band`: the server's band label (High, Moderate, Low).
+export default function RiskGauge({ score, band: bandLabel, factors = [], reasons = [] }) {
   const theme = useTheme();
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
-  const band = riskBand(clamped);
+  const band = BAND_META[bandLabel] ?? riskBand(clamped);
   const color = theme.palette.tone[band.tone];
   const filled = (ARC * clamped) / 100;
   const BandIcon = band.Icon;
@@ -132,6 +144,7 @@ export default function RiskGauge({ score, factors = [], reasons = [] }) {
                     aria-label={`${factor.label}: ${Math.round(factor.value)} of 100`}
                     sx={{ '& .MuiLinearProgress-bar': { backgroundColor: color.main } }}
                   />
+                  {factor.detail && <Box sx={{ mt: 0.75 }}>{factor.detail}</Box>}
                 </Box>
               ))}
             </Stack>
@@ -143,12 +156,12 @@ export default function RiskGauge({ score, factors = [], reasons = [] }) {
               </Typography>
               <Stack component="ul" spacing={1} sx={{ listStyle: 'none', p: 0, m: 0 }}>
                 {reasons.map((reason) => (
-                  <Stack component="li" key={reason} direction="row" spacing={1}>
+                  <Stack component="li" key={reasonText(reason)} direction="row" spacing={1}>
                     <InfoOutlined
                       aria-hidden
                       sx={{ fontSize: 18, mt: '2px', color: 'text.secondary' }}
                     />
-                    <Typography variant="body2">{reason}</Typography>
+                    <Typography variant="body2">{reasonText(reason)}</Typography>
                   </Stack>
                 ))}
               </Stack>

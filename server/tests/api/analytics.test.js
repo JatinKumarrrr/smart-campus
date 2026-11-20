@@ -84,7 +84,13 @@ describe('GET /api/analytics/assets/:id/risk', () => {
 
     expect(res.status).toBe(200);
     const { data } = res.body;
-    expect(Object.keys(data).sort()).toEqual(['asset', 'recurrence', 'repairVsReplace', 'risk']);
+    expect(Object.keys(data).sort()).toEqual([
+      'asset',
+      'recurrence',
+      'repairVsReplace',
+      'risk',
+      'tickets',
+    ]);
     expect(data.asset).toEqual({
       id: asset.id,
       assetCode: 'AC-32-204-01',

@@ -87,6 +87,18 @@ export function ticketCountReason(count, windowDays) {
   return `${count} ${unit} in the last ${windowDays} days`;
 }
 
+// Ids of the tickets counted by the frequency rule (non-rejected, created in the window),
+// oldest first as given. A separate export so evaluate()'s shape stays as P3-T1 made it
+// (P3-T4, decision 0021).
+export function frequencyTicketIds(tickets, now) {
+  if (Number.isNaN(time(now))) {
+    throw new Error('recurrenceService.frequencyTicketIds: "now" must be a valid date.');
+  }
+  return countableTickets(tickets)
+    .filter((t) => inWindow(t, now, RECURRENCE.windowDays))
+    .map((t) => t.id);
+}
+
 // The asset is flagged when either rule fires. Each rule that fires adds a reason.
 export function evaluate(tickets, now) {
   if (Number.isNaN(time(now))) {
