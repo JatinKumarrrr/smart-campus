@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, test } from '@jest/globals';
 import request from 'supertest';
 import app from '../../src/app.js';
 import { prisma } from '../../src/lib/prisma.js';
-import { feedbackStore, reportsStore } from '../../src/middleware/rateLimits.js';
+import { feedbackStore, publicReadStore, reportsStore } from '../../src/middleware/rateLimits.js';
 import { resetDb } from '../helpers/resetDb.js';
 import { createTicketWorld } from '../helpers/tickets.js';
 
@@ -15,6 +15,7 @@ beforeEach(async () => {
   await resetDb();
   reportsStore.resetAll();
   feedbackStore.resetAll();
+  publicReadStore.resetAll();
   w = await createTicketWorld();
 });
 
