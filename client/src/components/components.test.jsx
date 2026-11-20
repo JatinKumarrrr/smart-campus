@@ -103,6 +103,39 @@ describe('StatCard', () => {
     renderWithTheme(<StatCard label="Overdue" value={7} />);
     expect(await screen.findByText('7', {}, { timeout: 3000 })).toBeInTheDocument();
   });
+
+  // P4-T2 additions.
+  const still = (ui) => renderWithTheme(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
+
+  it('shows "—" (and "No data" for screen readers) when the value is null, never 0', () => {
+    still(<StatCard label="SLA met" value={null} suffix="%" caption="0 of 0 on time" />);
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('No data')).toBeInTheDocument();
+    expect(screen.queryByText('0%')).toBeNull();
+    expect(screen.getByText('0 of 0 on time')).toBeInTheDocument();
+  });
+
+  it('formats a prefix, decimals and a badge', () => {
+    still(<StatCard label="Spend" value={41110} prefix="₹" decimals={2} badge={<b>Now</b>} />);
+    expect(screen.getByText('₹41,110.00')).toBeInTheDocument();
+    expect(screen.getByText('Now')).toBeInTheDocument();
+  });
+
+  it('becomes a link with `to` and a button with `onClick`', () => {
+    const onClick = vi.fn();
+    still(
+      <>
+        <StatCard label="Overdue" value={3} to="/admin/tickets?overdue=true" />
+        <StatCard label="Repeat" value={2} onClick={onClick} />
+      </>,
+    );
+    expect(screen.getByRole('link', { name: /Overdue/ })).toHaveAttribute(
+      'href',
+      '/admin/tickets?overdue=true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Repeat/ }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('RiskGauge', () => {

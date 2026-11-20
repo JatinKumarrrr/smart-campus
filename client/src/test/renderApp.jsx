@@ -34,14 +34,41 @@ export function axios401(message = 'Authentication is required.') {
 // `routes` answers other GET calls by URL: a response body ({ data, meta }), or a function
 // (params) => body that may throw (to fake an error) or return a promise (to stay loading).
 // Returns the spies so a test can add behaviour for POST/PATCH calls or check calls.
+// Empty but well-formed answers for the calls /admin makes (P4-T2), so tests that only pass
+// through the dashboard (login redirects, the sidebar) render it without faking each call.
+export const DASHBOARD_DEFAULTS = {
+  '/analytics/overview': {
+    data: {
+      period: { from: '2026-10-22', to: '2026-11-20' },
+      asOf: '2026-11-20T06:30:00.000Z',
+      kpis: {
+        openTickets: 0,
+        overdueTickets: 0,
+        repeatFailureAssets: 0,
+        meanTimeToResolveHours: null,
+        slaMetRate: { met: 0, resolved: 0, rate: null },
+        reopenRate: { reopened: 0, resolved: 0, rate: null },
+        duplicateReportsLinked: 0,
+        maintenanceSpend: { total: 0, logCount: 0, logsMissingCost: 0 },
+      },
+    },
+  },
+  '/analytics/trend': { data: { weeks: [] } },
+  '/analytics/at-risk': { data: [] },
+  '/analytics/repeat-failures': { data: [] },
+  '/tickets': { data: [], meta: { page: 1, pageSize: 20, total: 0 } },
+  '/blocks': { data: [], meta: { page: 1, pageSize: 100, total: 0 } },
+};
+
 export function mockApi({ user = null, routes = {} } = {}) {
+  const allRoutes = { ...DASHBOARD_DEFAULTS, ...routes };
   const get = vi.spyOn(apiClient, 'get').mockImplementation(async (url, config) => {
     if (url === '/auth/me') {
       if (user) return { data: { data: user } };
       throw axios401();
     }
-    if (Object.hasOwn(routes, url)) {
-      const route = routes[url];
+    if (Object.hasOwn(allRoutes, url)) {
+      const route = allRoutes[url];
       const body = typeof route === 'function' ? await route(config?.params ?? {}) : route;
       return { data: body };
     }
