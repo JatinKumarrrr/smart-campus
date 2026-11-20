@@ -101,6 +101,28 @@ function inkOn(background) {
     : INK.dark;
 }
 
+// Whichever of the candidates reads best on `background`.
+function bestText(background, candidates) {
+  return candidates.reduce((best, color) =>
+    getContrastRatio(color, background) > getContrastRatio(best, background) ? color : best,
+  );
+}
+
+// Room heatmap (P4-T2): step 0 is "no tickets", steps 1–4 get stronger violet. Each step has a
+// solid background, a text colour picked for contrast, and a border.
+export const HEATMAP_WEIGHTS = [0, 0.16, 0.34, 0.58, 0.85];
+
+function heatmapScale(t) {
+  return HEATMAP_WEIGHTS.map((weight, step) => {
+    const bg = step === 0 ? t.surfaceAlt : mix(t.primary, t.surface, weight);
+    return {
+      bg,
+      fg: bestText(bg, [t.text, INK.light, INK.dark]),
+      border: step === 0 ? t.border : mix(t.primary, t.surface, Math.min(1, weight + 0.18)),
+    };
+  });
+}
+
 function tone(main, fg, surface, mode) {
   return {
     main,
@@ -186,6 +208,16 @@ export function createAppTheme({ mode = 'light' } = {}) {
       ].join(', '),
       sidebar: { expanded: 248, collapsed: 76 },
       print: PRINT,
+      // Dashboard trend chart (P4-T2). The two lines also differ in style (solid / dashed)
+      // and marker, so colour is never the only signal.
+      chart: {
+        created: t.primary,
+        resolved: s.success.fg,
+        grid: t.border,
+        axis: t.textSecondary,
+        cursor: alpha(t.primary, 0.35),
+      },
+      heatmap: heatmapScale(t),
     },
     components: {
       MuiCssBaseline: {

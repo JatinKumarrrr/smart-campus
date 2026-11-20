@@ -77,4 +77,24 @@ describe.each(combos)('contrast: $mode mode', ({ theme }) => {
     expect(getContrastRatio(tone.fg, tone.bg)).toBeGreaterThanOrEqual(AA_TEXT);
     expect(getContrastRatio(tone.fg, palette.background.paper)).toBeGreaterThanOrEqual(AA_TEXT);
   });
+
+  // P4-T2: the room heatmap prints the room number and count on every step.
+  it.each([0, 1, 2, 3, 4])('heatmap step %i text is readable', (step) => {
+    const cell = theme.app.heatmap[step];
+    expect(getContrastRatio(cell.fg, cell.bg)).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+
+  it('heatmap steps get stronger from 0 to 4', () => {
+    const paper = palette.background.paper;
+    const contrasts = theme.app.heatmap.slice(1).map((cell) => getContrastRatio(cell.bg, paper));
+    expect(contrasts).toEqual([...contrasts].sort((a, b) => a - b));
+  });
+
+  // WCAG 1.4.11: chart lines (non-text) need at least 3:1 against the card.
+  it('trend chart lines stand out from the card', () => {
+    const paper = palette.background.paper;
+    expect(getContrastRatio(theme.app.chart.created, paper)).toBeGreaterThanOrEqual(3);
+    expect(getContrastRatio(theme.app.chart.resolved, paper)).toBeGreaterThanOrEqual(3);
+    expect(getContrastRatio(theme.app.chart.axis, paper)).toBeGreaterThanOrEqual(AA_TEXT);
+  });
 });
