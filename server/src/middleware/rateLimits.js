@@ -30,6 +30,24 @@ export const feedbackLimiter = rateLimit({
     next(new AppError(429, 'RATE_LIMITED', 'Too many attempts. Please try again later.')),
 });
 
+// Light limit on the public reads that could be scraped or used to guess tracking codes:
+// GET /api/public/search, /duplicate-check and /track/:trackingCode share one counter per IP
+// (decision 0024). The numbers live here, not in rules.js, because rules.js is locked.
+// 60 a minute leaves room for debounced search-as-you-type and several phones behind one
+// campus Wi-Fi address. Every request counts, valid or not.
+export const PUBLIC_READ_RATE_LIMIT = { windowMs: 60 * 1000, max: 60 };
+export const publicReadStore = new MemoryStore();
+
+export const publicReadLimiter = rateLimit({
+  windowMs: PUBLIC_READ_RATE_LIMIT.windowMs,
+  limit: PUBLIC_READ_RATE_LIMIT.max,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  store: publicReadStore,
+  handler: (req, res, next) =>
+    next(new AppError(429, 'RATE_LIMITED', 'Too many requests. Please try again later.')),
+});
+
 // POST /api/public/reports: RATE_LIMITS.reports per IP (SDLC §15). Every request counts,
 // valid or not, so spam that fails validation still uses up the allowance.
 export const reportsStore = new MemoryStore();

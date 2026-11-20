@@ -3,7 +3,11 @@ import request from 'supertest';
 import app from '../../src/app.js';
 import { SLA_HOURS } from '../../src/config/rules.js';
 import { prisma } from '../../src/lib/prisma.js';
-import { feedbackStore, FEEDBACK_RATE_LIMIT } from '../../src/middleware/rateLimits.js';
+import {
+  feedbackStore,
+  FEEDBACK_RATE_LIMIT,
+  publicReadStore,
+} from '../../src/middleware/rateLimits.js';
 import {
   createAsset,
   createAssetType,
@@ -57,6 +61,7 @@ function expectNoReporterData(value) {
 beforeEach(async () => {
   await resetDb();
   feedbackStore.resetAll();
+  publicReadStore.resetAll();
   const block = await createBlock();
   const room = await createRoom({ blockId: block.id });
   const assetType = await createAssetType();

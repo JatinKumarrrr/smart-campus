@@ -11,7 +11,7 @@ jest.unstable_mockModule('../../src/services/eventService.js', () => ({
 const { default: request } = await import('supertest');
 const { default: app } = await import('../../src/app.js');
 const { prisma } = await import('../../src/lib/prisma.js');
-const { feedbackStore } = await import('../../src/middleware/rateLimits.js');
+const { feedbackStore, publicReadStore } = await import('../../src/middleware/rateLimits.js');
 const { createAsset, createReport, createTicket, createUser } =
   await import('../helpers/factories.js');
 const { resetDb } = await import('../helpers/resetDb.js');
@@ -26,6 +26,7 @@ const feedback = (body) =>
 beforeEach(async () => {
   await resetDb();
   feedbackStore.resetAll();
+  publicReadStore.resetAll();
   const asset = await createAsset();
   const technician = await createUser({ role: 'TECHNICIAN', email: 'tech@campus.test' });
   resolvedAt = new Date(Date.now() - 60 * 60 * 1000);

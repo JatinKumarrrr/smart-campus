@@ -142,6 +142,7 @@ describe('POST /api/auth/login', () => {
     ['missing body', {}],
     ['bad email', { email: 'not-an-email', password: 'x' }],
     ['empty password', { email: 'admin@campus.test', password: '' }],
+    ['email over 200 characters', { email: `${'a'.repeat(190)}@campus.test`, password: 'x' }],
   ])('%s returns 400 VALIDATION_ERROR', async (_label, body) => {
     const res = await request(app).post('/api/auth/login').send(body);
     expect(res.status).toBe(400);

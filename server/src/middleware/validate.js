@@ -8,8 +8,11 @@ export function validate(schema, source = 'body') {
   if (!target) {
     throw new Error(`validate: unknown source "${source}".`);
   }
-  return (req, res, next) => {
+  const middleware = (req, res, next) => {
     req[target] = schema.parse(req[source] ?? {});
     next();
   };
+  // Lets the route sweep test check that every route with URL params validates them.
+  middleware.validates = source;
+  return middleware;
 }

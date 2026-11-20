@@ -3,6 +3,7 @@ import request from 'supertest';
 import app from '../../src/app.js';
 import { SLA_HOURS } from '../../src/config/rules.js';
 import { prisma } from '../../src/lib/prisma.js';
+import { publicReadStore } from '../../src/middleware/rateLimits.js';
 import { createAsset, createReport, createUser } from '../helpers/factories.js';
 import { resetDb } from '../helpers/resetDb.js';
 import { createTicketWorld, createTicketWithReport } from '../helpers/tickets.js';
@@ -22,6 +23,7 @@ const warmPool = () =>
 
 beforeEach(async () => {
   await resetDb();
+  publicReadStore.resetAll();
   w = await createTicketWorld();
 });
 

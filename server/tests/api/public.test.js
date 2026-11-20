@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, test } from '@jest/globals';
 import request from 'supertest';
 import app from '../../src/app.js';
 import { prisma } from '../../src/lib/prisma.js';
+import { publicReadStore } from '../../src/middleware/rateLimits.js';
 import {
   createAsset,
   createAssetType,
@@ -32,6 +33,7 @@ const minutesAgo = (n) => new Date(Date.now() - n * 60 * 1000);
 
 beforeEach(async () => {
   await resetDb();
+  publicReadStore.resetAll();
   block = await createBlock();
   room = await createRoom({ blockId: block.id });
   assetType = await createAssetType();
