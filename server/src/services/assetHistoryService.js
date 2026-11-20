@@ -44,3 +44,26 @@ export async function getAssetHistory(assetId, now, db = prisma) {
 
   return { asset, tickets, logs };
 }
+
+// The asset page's ticket history (P3-T4, decision 0021): every ticket up to `now`, newest
+// first. An explicit select: never reporter name, email or tracking code (those live on
+// reports, which are not loaded here).
+export const HISTORY_TICKET_FIELDS = Object.freeze({
+  id: true,
+  reference: true,
+  issueType: true,
+  status: true,
+  priority: true,
+  createdAt: true,
+  resolvedAt: true,
+  closedAt: true,
+  assignedToId: true,
+});
+
+export function getAssetTicketHistory(assetId, now, db = prisma) {
+  return db.ticket.findMany({
+    where: { assetId, createdAt: { lte: now } },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    select: HISTORY_TICKET_FIELDS,
+  });
+}

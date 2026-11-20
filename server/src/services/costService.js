@@ -36,12 +36,33 @@ function toPaise(value) {
 export function repairVsReplace({ logs = [], replacementCost }) {
   let lifetimePaise = 0;
   let logsMissingCost = 0;
+  // Per ticket, in the order each ticket's first log appears (P3-T4, decision 0021).
+  const perTicket = new Map();
   for (const log of logs) {
     const parts = toPaise(log.partsCost);
     const labour = toPaise(log.labourCost);
-    if (parts === null && labour === null) logsMissingCost += 1;
-    lifetimePaise += (parts ?? 0) + (labour ?? 0);
+    const missing = parts === null && labour === null;
+    const paise = (parts ?? 0) + (labour ?? 0);
+    if (missing) logsMissingCost += 1;
+    lifetimePaise += paise;
+
+    if (log.ticketId !== undefined && log.ticketId !== null) {
+      const entry = perTicket.get(log.ticketId) ?? { paise: 0, logCount: 0, logsMissingCost: 0 };
+      entry.paise += paise;
+      entry.logCount += 1;
+      if (missing) entry.logsMissingCost += 1;
+      perTicket.set(log.ticketId, entry);
+    }
   }
+  const byTicket = [...perTicket].map(([ticketId, entry]) => ({
+    ticketId,
+    cost: entry.paise / 100,
+    logCount: entry.logCount,
+    logsMissingCost: entry.logsMissingCost,
+  }));
+  const missingCostTicketIds = byTicket
+    .filter((entry) => entry.logsMissingCost > 0)
+    .map((entry) => entry.ticketId);
 
   const replacementPaise = toPaise(replacementCost);
   const hasEstimate = replacementPaise !== null && replacementPaise > 0;
@@ -78,5 +99,7 @@ export function repairVsReplace({ logs = [], replacementCost }) {
     logsMissingCost,
     reasons,
     caveat: CAVEAT,
+    byTicket,
+    missingCostTicketIds,
   };
 }
