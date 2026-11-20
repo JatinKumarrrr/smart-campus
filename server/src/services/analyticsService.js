@@ -1,9 +1,17 @@
 // Asset analytics (SDLC §15 "Analytics", §14.4–14.6). Loads data and hands it to the pure P3-T1
 // services; no scoring rules live here. Everything is computed on request and never stored.
-import { RECURRENCE, RISK } from '../config/rules.js';
+import { OPEN_STATUSES, RECURRENCE, RISK } from '../config/rules.js';
+import { AppError } from '../lib/errors.js';
 import { prisma } from '../lib/prisma.js';
 import { getAssetHistory, getAssetTicketHistory } from './assetHistoryService.js';
 import { repairVsReplace } from './costService.js';
+import {
+  computeOverview,
+  heatmapCounts,
+  periodFor,
+  trendStart,
+  weeklyTrend,
+} from './kpiService.js';
 import { evaluate, frequencyTicketIds, MS_PER_DAY } from './recurrenceService.js';
 import { score } from './riskService.js';
 
@@ -131,4 +139,99 @@ export async function getRepeatFailures(now = new Date(), db = prisma) {
     .map(({ asset, tickets }) => ({ asset, ...evaluate(tickets, now) }))
     .filter((entry) => entry.flagged)
     .sort((a, b) => b.frequency.count - a.frequency.count || byCode(a.asset, b.asset));
+}
+
+// ---- Dashboard (P4-T1, SDLC §18.3, decision 0022) ----
+// Thin loaders: each narrows the rows in the database, then the pure kpiService functions apply
+// the exact rules. No per-ticket queries.
+
+const KPI_TICKET_FIELDS = {
+  id: true,
+  status: true,
+  dueAt: true,
+  createdAt: true,
+  resolvedAt: true,
+  reopenCount: true,
+};
+
+// KPI cards for an IST date range (both days included; default the last 30 days).
+// Queries: tickets (open, or resolved in the period), linked reports, logs, and the
+// repeat-failure loader (one asset query and one ticket query).
+export async function getOverview({ from, to } = {}, now = new Date(), db = prisma) {
+  const period = periodFor({ from, to }, now);
+  const range = { gte: period.start, lt: period.end };
+
+  const [tickets, reports, logs, assetHistories] = await Promise.all([
+    db.ticket.findMany({
+      where: { OR: [{ status: { in: OPEN_STATUSES } }, { resolvedAt: range }] },
+      select: KPI_TICKET_FIELDS,
+    }),
+    db.report.findMany({
+      where: { linkType: { not: 'NEW_TICKET' }, createdAt: range },
+      select: { id: true, linkType: true, createdAt: true },
+    }),
+    db.maintenanceLog.findMany({
+      where: { createdAt: range },
+      select: { id: true, ticketId: true, partsCost: true, labourCost: true, createdAt: true },
+    }),
+    loadActiveAssetHistories(now, db),
+  ]);
+
+  return {
+    period,
+    asOf: now,
+    kpis: computeOverview({ now, period, tickets, reports, logs, assetHistories }),
+  };
+}
+
+// Tickets created and resolved per IST week (Monday–Sunday) for the last `weeks` weeks,
+// the current week included. One ticket query.
+export async function getTrend(weeks, now = new Date(), db = prisma) {
+  const since = trendStart(now, weeks);
+  const tickets = await db.ticket.findMany({
+    where: {
+      status: { not: 'REJECTED' },
+      OR: [{ createdAt: { gte: since } }, { resolvedAt: { gte: since } }],
+    },
+    select: { status: true, createdAt: true, resolvedAt: true },
+  });
+  return { weeks: weeklyTrend({ tickets, now, weeks }) };
+}
+
+// Tickets created in the period per room of one block (every room listed). Unknown block → 404.
+// One block query (with its rooms) and one ticket query.
+export async function getHeatmap({ blockId, from, to }, now = new Date(), db = prisma) {
+  const period = periodFor({ from, to }, now);
+  const block = await db.block.findUnique({
+    where: { id: blockId },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      rooms: { select: { id: true, number: true, floor: true, label: true, isActive: true } },
+    },
+  });
+  if (!block) {
+    throw new AppError(404, 'NOT_FOUND', 'Block not found.');
+  }
+
+  const tickets = await db.ticket.findMany({
+    where: {
+      status: { not: 'REJECTED' },
+      createdAt: { gte: period.start, lt: period.end },
+      asset: { room: { blockId } },
+    },
+    select: { status: true, createdAt: true, asset: { select: { roomId: true } } },
+  });
+
+  const { rooms, ...summary } = block;
+  return {
+    block: summary,
+    period,
+    rooms: heatmapCounts({
+      rooms,
+      tickets: tickets.map(({ asset, ...ticket }) => ({ ...ticket, roomId: asset.roomId })),
+      period,
+    }),
+  };
 }

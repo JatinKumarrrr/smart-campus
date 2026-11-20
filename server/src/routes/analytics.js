@@ -4,7 +4,12 @@ import { asyncHandler } from '../lib/asyncHandler.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../middleware/validate.js';
-import { atRiskQuerySchema } from '../validators/analytics.js';
+import {
+  atRiskQuerySchema,
+  heatmapQuerySchema,
+  overviewQuerySchema,
+  trendQuerySchema,
+} from '../validators/analytics.js';
 import { idParamsSchema } from '../validators/common.js';
 
 // SDLC §15 "Analytics (Admin; asset risk also Technician)", §7 permission matrix.
@@ -27,5 +32,25 @@ router.get(
   asyncHandler(analyticsController.atRisk),
 );
 router.get('/repeat-failures', adminOnly, asyncHandler(analyticsController.repeatFailures));
+
+// Dashboard (P4-T1), Admin only.
+router.get(
+  '/overview',
+  adminOnly,
+  validate(overviewQuerySchema, 'query'),
+  asyncHandler(analyticsController.overview),
+);
+router.get(
+  '/trend',
+  adminOnly,
+  validate(trendQuerySchema, 'query'),
+  asyncHandler(analyticsController.trend),
+);
+router.get(
+  '/heatmap',
+  adminOnly,
+  validate(heatmapQuerySchema, 'query'),
+  asyncHandler(analyticsController.heatmap),
+);
 
 export default router;
