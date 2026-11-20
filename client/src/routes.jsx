@@ -6,6 +6,7 @@ import { ADMIN, TECHNICIAN } from './lib/roles.js';
 import LocationsPage from './pages/admin/LocationsPage.jsx';
 import QrSheetPage from './pages/admin/QrSheetPage.jsx';
 import SettingsPage from './pages/admin/settings/SettingsPage.jsx';
+import DashboardPage from './pages/admin/DashboardPage.jsx';
 import AssetDetailPage from './pages/assets/AssetDetailPage.jsx';
 import AssetsPage from './pages/assets/AssetsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
@@ -41,7 +42,7 @@ const ANY_STAFF = [ADMIN, TECHNICIAN];
 // `roles` is who may open the page (SDLC sections 7 and 17; decision 0007). Routes without
 // `roles` are open to everyone.
 export const staffRoutes = [
-  { path: '/admin', title: 'Dashboard', roles: ADMIN_ONLY },
+  { path: '/admin', title: 'Dashboard', roles: ADMIN_ONLY, element: <DashboardPage /> },
   {
     path: '/admin/tickets',
     title: 'Ticket queue',
