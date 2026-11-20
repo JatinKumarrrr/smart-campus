@@ -38,3 +38,7 @@ No LOCKED decision changes here. The three routes are the SDLC §15 "Analytics" 
 
 - At-risk: `score` descending, then `assetCode` ascending, compared as plain strings (not locale-dependent).
 - Repeat failures: `frequency.count` descending, then `assetCode` ascending.
+
+## Addendum (P3-T4, decision 0021)
+
+`GET /api/analytics/assets/:id/risk` also returns `tickets` (the asset's whole history, newest first, with each ticket's cost and no reporter data) and `recurrence.frequency.ticketIds`; `risk` and `repairVsReplace` carry the new service fields. Same route and permissions. One line of `analytics.test.js` (the exact top-level key list) now includes `tickets`, with the project owner's approval. The ranking lists are unchanged.
