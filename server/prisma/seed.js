@@ -1,5 +1,6 @@
 // Seed v1 part 1 (P1-T1): departments, asset types, 1 admin and 5 technicians.
 // Seed v1 part 2 (P1-T2): blocks 32 and 33, 24 rooms, 72 assets.
+// Seed v2 (P3-T3): about 150 tickets of history with the planted cases, in seedHistory.js.
 // Deterministic and safe to run again: every row is upserted by its unique key.
 // Run with `npm run seed` from the repository root. All passwords come from SEED_PASSWORD.
 import { resolve } from 'node:path';
@@ -196,7 +197,7 @@ const LAST_SERVICE_BASE = Date.UTC(2026, 7, 1); // 2026-08-01, fixed so the seed
 // assets created through the API use fully random tokens (src/lib/qrToken.js).
 const SEED_SALT = 'smart-campus-seed-v1';
 
-function hash32(text) {
+export function hash32(text) {
   // FNV-1a, 32 bit.
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i += 1) {
@@ -206,7 +207,7 @@ function hash32(text) {
   return hash >>> 0;
 }
 
-function mulberry32(seed) {
+export function mulberry32(seed) {
   let state = seed;
   return () => {
     state = (state + 0x6d2b79f5) | 0;
@@ -322,10 +323,22 @@ export async function seedV1Part2(client) {
   return { blocks: BLOCKS.length, rooms: rooms.length, assets: assets.length };
 }
 
+// The seed replaces all ticket history, so it never runs against a production deployment.
+export function assertSafeToSeed(nodeEnv) {
+  if (nodeEnv === 'production') {
+    throw new Error(
+      'Refusing to seed: NODE_ENV is "production". The seed replaces all ticket history and is for development and demo databases only.',
+    );
+  }
+}
+
 async function main() {
+  const startedAt = Date.now();
   // Imported here so a test importing this file does not load the dev database settings early.
   const { env } = await import('../src/config/env.js');
+  assertSafeToSeed(env.NODE_ENV);
   const { prisma } = await import('../src/lib/prisma.js');
+  const { seedHistory } = await import('./seedHistory.js');
   try {
     const counts = await seedV1Part1(prisma, { password: env.SEED_PASSWORD });
     console.log(
@@ -335,6 +348,14 @@ async function main() {
     console.log(
       `Seed v1 part 2 done: ${locations.blocks} blocks, ${locations.rooms} rooms, ${locations.assets} assets.`,
     );
+    const history = await seedHistory(prisma);
+    const statuses = Object.entries(history.byStatus)
+      .map(([status, n]) => `${status} ${n}`)
+      .join(', ');
+    console.log(
+      `Seed v2 done in "${history.database}": ${history.tickets} tickets (${statuses}), ${history.reports} reports, ${history.logs} logs, ${history.events} events.`,
+    );
+    console.log(`Seed finished in ${((Date.now() - startedAt) / 1000).toFixed(1)} s.`);
   } finally {
     await prisma.$disconnect();
   }
