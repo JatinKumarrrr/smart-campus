@@ -19,6 +19,8 @@ How we work:
 - At the end of each card, update docs/progress.md and commit.
 - New card P0-T5 (Design system and UI kit) comes after P0-T4 and before any P1 frontend card.
 - Don't quiz me or ask viva questions. Keep explanations short and only when I ask.
+- Never write or edit file content through shell commands (echo, cat, heredocs, quoted strings).
+  Always use the file Edit/Write tools.
 
 Other helpers:
 - I also use ChatGPT for small doubts. If I paste advice from it, check it against
