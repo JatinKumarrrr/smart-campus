@@ -40,3 +40,7 @@ The free-text comment **never** goes on a public event, so it never appears on t
 ## 6. Test helper change
 
 The `createReport` factory made codes like `TRK-T00001`, which the real alphabet does not allow (no `0` or `1`), so the new format check rejected them. It now writes a counter in the real alphabet, so test codes are valid and still unique.
+
+## Addendum (P5-T1, 2026-11-21): limit on the tracking GET
+
+`GET /api/public/track/:trackingCode` now shares a limit of 60 requests per minute per IP with `/search` and `/duplicate-check`. This replaces "The GET has no limit" in section 2 and closes the code-guessing item. Feedback keeps its own limit of 10 per 15 minutes. See [decision 0024](0024-security-sweep.md).

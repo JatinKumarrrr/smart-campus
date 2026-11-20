@@ -38,3 +38,7 @@ Criticality and room/asset `qrToken`s are not sent on the room and asset pages (
 ## Addendum (P2-T6, 2026-11-16): `qrToken` on room-page assets
 
 `GET /api/public/rooms/:qrToken` now also sends `qrToken` for each asset (additive field, no new route), so the room page can link to `/a/:assetToken`, which survives a refresh and a pasted link. This replaces the sentence above that said asset tokens are only returned by search. The room's own token, the asset page's token and criticality are still not sent. An asset token only opens the same public asset page that its printed QR code opens. See [decision 0015](0015-public-pages.md).
+
+## Addendum (P5-T1, 2026-11-21): light rate limit
+
+`/search` and `/duplicate-check` now share a limit of 60 requests per minute per IP with `GET /api/public/track/:trackingCode`. This replaces "no rate limit on these GETs" above. The room and asset pages stay unlimited. See [decision 0024](0024-security-sweep.md).
